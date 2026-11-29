@@ -602,6 +602,7 @@ tr.explained td:last-child{opacity:1}
 .port th.grp{text-align:center;border-left:1px solid var(--line)}
 .port td.gl,.port th.gl{border-left:1px solid var(--line)}
 .port tr.tot td{font-weight:700;border-top:2px solid var(--line-strong)}
+.tests2{display:grid;gap:10px}.tests2>div{padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.5}.tests2 .good{background:var(--ok-bg)}.tests2 .bad{background:var(--err-bg)}
 .filters{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
 .filters label{display:flex;flex-direction:column;gap:6px;font:600 12.5px var(--f-body);min-width:140px;flex:1}
 .exc td.val{font-family:var(--f-mono);font-size:12px;max-width:200px;overflow-wrap:anywhere}
@@ -805,12 +806,12 @@ fieldset{border:none;padding:0;margin:0;min-width:0} legend{font:600 12.5px var(
             <label for="fSev">Severity<select id="fSev"><option value="">All severities</option><option>Error</option><option>Warning</option><option>Info</option></select></label>
             <label for="fFile">File<select id="fFile"><option value="">Both files</option><option value="Current">This period</option><option value="Prior">Last period</option></select></label>
             <label for="fText">Search<input id="fText" placeholder="Policy ID, field or value"></label>
-            <label for="fReview">Review<select id="fReview"><option value="">All</option><option value="open">Needs review</option><option value="done">Explained by a reviewer</option></select></label>
+            <label for="fReview">Review<select id="fReview"><option value="">All</option><option value="open">Open</option><option value="expl">Explained, error still open</option><option value="done">Explained or accepted (closed)</option><option value="acc">Accepted exceptions</option></select></label>
           </div>
         </div>
         <div class="tbl-wrap"><table class="exc"><thead><tr><th>Rule</th><th>Severity</th><th>File</th><th class="num">Row</th><th>Policy</th><th>Field</th><th>Value as in file</th><th>Why it was flagged</th><th>Review</th></tr></thead><tbody id="excBody"></tbody></table></div>
         <div class="footbar"><span class="msg" id="excCount"></span><button class="btn" id="bulkOpen" hidden>Explain all shown</button><button class="btn" id="excMore" hidden>Show 100 more</button></div>
-        <div class="card bulkbox" id="bulkBox" hidden><h2>Explain all matching exceptions</h2><p class="sub" id="bulkSub"></p><textarea id="bulkNote" rows="3" placeholder="e.g. Confirmed with the admin team: these policies were migrated from the old system and the dates are correct."></textarea><div class="footbar" style="justify-content:flex-start"><button class="btn primary" id="bulkSave">Save explanation</button><button class="btn ghost" id="bulkCancel">Cancel</button></div></div>
+        <div class="card bulkbox" id="bulkBox" hidden><h2>Explain all matching exceptions</h2><p class="sub" id="bulkSub"></p><textarea id="bulkNote" rows="3" placeholder="e.g. Confirmed with the admin team: these policies were migrated from the old system and the dates are correct."></textarea><label for="bulkBy" style="font:600 12.5px var(--f-body);max-width:320px">Your name<input id="bulkBy" maxlength="80" autocomplete="name"></label><div class="footbar" style="justify-content:flex-start"><button class="btn primary" id="bulkSave">Save explanation</button><button class="btn" id="bulkAcc">Accept errors as exceptions</button><button class="btn ghost" id="bulkCancel">Cancel</button></div></div>
       </section>
 
       <!-- REPORT -->
@@ -841,7 +842,7 @@ fieldset{border:none;padding:0;margin:0;min-width:0} legend{font:600 12.5px var(
             <label for="sCtlCount">Control total: rows<small>Optional</small><input type="number" id="sCtlCount" min="0"></label>
             <label for="sCtlSI">Control total: sum insured<small>Optional</small><input type="number" id="sCtlSI" min="0" step="any"></label>
           </div></div>
-        <div class="card"><h2>Thresholds and allowed codes</h2><p class="sub">These settings are printed in the evidence report next to each rule. Each status belongs to one list. Status codes in the file are translated first, then matched to the lists.</p>
+        <div class="card"><h2>Thresholds and allowed codes</h2><div class="footbar" style="align-items:flex-start;margin:0"><p class="sub" style="margin:0">These settings are printed in the evidence report next to each rule. Each status belongs to one list. Status codes in the file are translated first, then matched to the lists.</p><button class="btn sm ghost" id="sReset">Restore recommended settings</button></div>
           <div class="form">
             <label for="sAgeMin">Min issue age<small>C07</small><input type="number" id="sAgeMin" value="0"></label>
             <label for="sAgeMax">Max issue age<small>C07</small><input type="number" id="sAgeMax" value="100"></label>
@@ -858,6 +859,10 @@ fieldset{border:none;padding:0;margin:0;min-width:0} legend{font:600 12.5px var(
             <label for="sR06issue">If issue date changes<small>R06</small><select id="sR06issue"><option>Error</option><option>Warning</option><option>Off</option></select></label>
             <label for="sR06gender">If gender changes<small>R06</small><select id="sR06gender"><option>Error</option><option selected>Warning</option><option>Off</option></select></label>
             <label for="sR06product">If product changes<small>R06</small><select id="sR06product"><option>Error</option><option selected>Warning</option><option>Off</option></select></label>
+            <label for="sReqDob">Blank date of birth<small>C01</small><select id="sReqDob"><option>Required</option><option>Optional</option></select></label>
+            <label for="sReqPrem">Blank premium<small>C01</small><select id="sReqPrem"><option>Required</option><option selected>Optional</option></select></label>
+            <label for="sC09exit">Exit with no termination date<small>C09</small><select id="sC09exit"><option>Error</option><option>Warning</option></select></label>
+            <label for="sC09inf">In force with a termination date<small>C09 (future dates are always a warning)</small><select id="sC09inf"><option>Error</option><option>Warning</option><option>Off</option></select></label>
             <label for="sAlias" class="wide">Status code translations<small>Code=status, comma separated. Lets files that use short codes like IF or L be read correctly.</small><input id="sAlias" value="IF=Active, A=Active, L=Lapsed, LAP=Lapsed, S=Surrendered, SUR=Surrendered, D=Death, DTH=Death, M=Matured, MAT=Matured"></label>
           </div></div>
         <div class="footbar"><span class="msg" id="runMsg"></span><a class="btn" href="#mapping">Next: column mapping</a></div>
@@ -984,6 +989,8 @@ function statusLists(S){
 }
 function statusClasses(S){ const l=statusLists(S), low=a=>new Set(a.map(x=>x.toLowerCase()));
   const inf=low(l.inforce), ex=low(l.exits), oth=low(l.other); return {inf,ex,oth,all:new Set([...inf,...ex,...oth]),lists:l}; }
+const sevOf=(v,ok,d)=>ok.includes(v)?v:d;
+const reqOf=(S,k)=>k==='dob'?S.reqDob!=='Optional':k==='premium'?S.reqPrem==='Required':true;
 const minGroupOf=S=>Number.isFinite(+S.minGroup)&&S.minGroup!==''&&S.minGroup!=null?Math.max(1,Math.floor(+S.minGroup)):10;
 const qList=a=>a.length?a.map(x=>'"'+x+'"').join(', '):'(none)';
 function ruleDef(id,S){
@@ -992,7 +999,7 @@ function ruleDef(id,S){
   const r06=R06_FIELDS.map(([k])=>({k,s:r06Sev(S,k)})), lab=k=>({dob:'date of birth',issue_date:'issue date',gender:'gender',product:'product'}[k]);
   const on=r06.filter(x=>x.s!=='Off');
   return {
-    C01:'Policy ID, issue date, status or sum insured is empty, plus date of birth when mapped.',
+    C01:'Policy ID, issue date, status or sum insured is empty'+(S.reqDob!=='Optional'?', or date of birth when mapped':'')+(S.reqPrem==='Required'?', or premium when mapped':'')+'. Date of birth and premium can each be set to required or optional.',
     C02:'The same policy ID is on more than one row. Every row in the group is listed. If the rows differ, the roll-forward does not guess which one is right (see R08).',
     C03:'Every cell in the row matches an earlier row. The earlier row number is given.',
     C04:'A non-blank date of birth, issue date or termination date is not a real calendar date. Accepted: Excel dates, YYYY-MM-DD (with or without a time), YYYY/MM/DD, YYYYMMDD, 15-Jan-2020, and '+(S.fmt==='DMY'?'day/month/year':'month/day/year')+' (the setting). A date that is only valid the other way round says so. Two-digit years are rejected as ambiguous.',
@@ -1000,12 +1007,12 @@ function ruleDef(id,S){
     C06:'Date of birth is after the issue date, or termination date is before the issue date.',
     C07:'Age last birthday at issue is below '+S.ageMin+' or above '+S.ageMax+'.',
     C08:'Status is not on the in-force, exit or other list (ignoring case and spaces at the ends)'+((S.aliases||'').trim()?', after translating the codes '+S.aliases.trim():'')+'.',
-    C09:'An exit status ('+qList(l.exits)+') has no termination date, or '+inf+' has one.',
+    C09:'An exit status ('+qList(l.exits)+') has no termination date ('+sevOf(S.c09exit,['Error','Warning'],'Error').toLowerCase()+'), or '+inf+' has one ('+(sevOf(S.c09inf,['Error','Warning','Off'],'Error')==='Off'?'not checked':sevOf(S.c09inf,['Error','Warning','Off'],'Error').toLowerCase())+'). An in-force policy whose termination date is after the valuation date is always a warning (a scheduled exit?), not a C05 error.',
     C10:'Sum insured parses as a number of zero or below.',
     C11:'Sum insured or premium contains text that is not a number. Thousands separators, decimal commas such as 450,00, brackets for negatives, spaces and currency signs are allowed.',
     C12:'Gender is not one of '+S.genders.join(', ')+', or product is not one of '+S.products.join(', ')+'.',
     C13:'Sum insured is more than '+S.outlier+' times the median sum insured of its product in this file, for products with at least '+minGroupOf(S)+' policies. An unusual value to look at, not proof of an error.',
-    C14:'Row count or total sum insured differs from the admin-system totals typed in by the user. Sum insured values that cannot be read are counted separately, not as a difference.',
+    C14:'Row count or total sum insured differs from the admin-system totals typed in by the user. The row count is compared as rows, and the unique policy count is shown beside it. Sum insured must agree to within 0.005. Values that cannot be read are counted separately, not as a difference.',
     C15:'Premium parses as a number below zero. Refunds and adjustments belong in transaction data, not in an in-force extract.',
     C16:'Premium is exactly zero and the status is '+inf+(zp.length?', other than '+qList(zp)+' where zero premium is normal':'')+'. Paid-up or premium-holiday policies can be legitimate; list their statuses in the setting to skip them.',
     R01:'Policy is in force now, was not in last period\'s file (or had an "other" status there), and its issue date is from '+S.start+' to '+S.val+'.',
@@ -1020,11 +1027,13 @@ function ruleDef(id,S){
 }
 const normH=h=>String(h).toLowerCase().replace(/[^a-z0-9]/g,'');
 function autoMap(headers){
-  const n=headers.map(normH), used=new Set(), map={};
+  const n=headers.map(normH), used=new Set(), map={}, guess=[];
   for(const f of FIELDS){ map[f.k]=-1;
     for(const s of f.syn){const i=n.findIndex((h,j)=>h===s&&!used.has(j)); if(i>=0){map[f.k]=i;used.add(i);break;}} }
   for(const f of FIELDS){ if(map[f.k]>=0) continue;
-    for(const s of f.syn){ if(s.length<4) continue; const i=n.findIndex((h,j)=>h.includes(s)&&!used.has(j)); if(i>=0){map[f.k]=i;used.add(i);break;}} }
+    for(const s of f.syn){ if(s.length<4) continue; const i=n.findIndex((h,j)=>h.includes(s)&&!used.has(j)); if(i>=0){map[f.k]=i;used.add(i);guess.push(f.k);break;}} }
+  // Exact header names are matched; a header that only contains a known name (e.g. PolicyholderName) is a suggestion the user must confirm.
+  Object.defineProperty(map,'guess',{value:guess,enumerable:false});
   return map;
 }
 const sval=v=>v==null?'':(v instanceof Date?ymdLocal(v):String(v).trim());
@@ -1074,19 +1083,22 @@ function fileChecks(rowsIn,m,file,val,S,K,add,onP){
     const id=P(r), x={dob:parseDate(g(r,'dob'),S.fmt),issue:parseDate(g(r,'issue_date'),S.fmt),term:parseDate(g(r,'term_date'),S.fmt),
       si:parseNum(g(r,'sum_insured')),prem:parseNum(g(r,'premium')),status:nst(g(r,'status'))};
     parsed.set(r,x);
-    for(const k of ['policy_id','dob','issue_date','status','sum_insured']) if(has(k)&&sval(g(r,k))==='') add('C01',file,r.n,id,label(k),'','Blank in a required field');
+    for(const k of ['policy_id','dob','issue_date','status','sum_insured','premium']) if(has(k)&&reqOf(S,k)&&sval(g(r,k))==='') add('C01',file,r.n,id,label(k),'','Blank in a required field');
     for(const [k,d] of [['dob',x.dob],['issue_date',x.issue],['term_date',x.term]]){ if(!has(k)) continue;
       if(d.bad){ const raw=sval(g(r,k)), alt=/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}$/.test(raw)&&parseDate(raw,other);
         add('C04',file,r.n,id,label(k),g(r,k),/^\d{4,5}$/.test(raw)&&+raw>=1&&+raw<=73050?'Looks like an Excel date number. Format the column as dates before saving as CSV'
           :alt&&alt.ok?'Not a real date as '+(S.fmt==='DMY'?'day/month/year':'month/day/year')+', but it is one as '+(other==='DMY'?'day/month/year':'month/day/year')+' ('+alt.iso+'). Check the "Dates typed as text" setting':'Not a real date in an accepted format'); }
-      else if(d.ok&&(d.day<minDay||d.day>val.day)) add('C05',file,r.n,id,label(k),g(r,k),d.day<minDay?'Before 1900-01-01':'After the valuation date '+val.iso); }
+      else if(d.ok&&(d.day<minDay||d.day>val.day)&&!(k==='term_date'&&d.day>val.day&&K.inf.has(x.status))) add('C05',file,r.n,id,label(k),g(r,k),d.day<minDay?'Before 1900-01-01':'After the valuation date '+val.iso); }
     if(x.dob.ok&&x.issue.ok&&x.dob.day>x.issue.day) add('C06',file,r.n,id,label('dob'),g(r,'dob'),'Born after the issue date '+x.issue.iso);
     if(x.term.ok&&x.issue.ok&&x.term.day<x.issue.day) add('C06',file,r.n,id,label('term_date'),g(r,'term_date'),'Terminated before the issue date '+x.issue.iso);
     if(x.dob.ok&&x.issue.ok&&x.dob.day<=x.issue.day){const a=ageAt(x.dob,x.issue); if(a<S.ageMin||a>S.ageMax) add('C07',file,r.n,id,'Issue age',String(a),'Issue age '+a+' is outside '+S.ageMin+' to '+S.ageMax);}
     if(has('status')&&x.status!==''&&!K.all.has(x.status)) add('C08',file,r.n,id,label('status'),g(r,'status'),'Not on the in-force, exit or other status list');
     if(has('term_date')&&has('status')){
-      if(K.ex.has(x.status)&&x.term.blank) add('C09',file,r.n,id,label('term_date'),'','Exit status "'+sval(g(r,'status'))+'" with no termination date');
-      if(K.inf.has(x.status)&&!x.term.blank) add('C09',file,r.n,id,label('term_date'),g(r,'term_date'),'In-force status "'+sval(g(r,'status'))+'" with a termination date'); }
+      const sx=sevOf(S.c09exit,['Error','Warning'],'Error'), si=sevOf(S.c09inf,['Error','Warning','Off'],'Error');
+      if(K.ex.has(x.status)&&x.term.blank) add('C09',file,r.n,id,label('term_date'),'','Exit status "'+sval(g(r,'status'))+'" with no termination date',sx);
+      if(K.inf.has(x.status)&&!x.term.blank){
+        if(x.term.ok&&x.term.day>val.day) add('C09',file,r.n,id,label('term_date'),g(r,'term_date'),'In-force status "'+sval(g(r,'status'))+'" with a termination date after the valuation date: a scheduled exit or pending cancellation? Check it','Warning');
+        else if(si!=='Off') add('C09',file,r.n,id,label('term_date'),g(r,'term_date'),'In-force status "'+sval(g(r,'status'))+'" with a termination date',si); } }
     for(const [k,v] of [['sum_insured',x.si],['premium',x.prem]]){ if(!has(k)) continue;
       if(v.bad) add('C11',file,r.n,id,label(k),g(r,k),'Not a number'); }
     if(has('sum_insured')&&x.si.ok&&x.si.n<=0) add('C10',file,r.n,id,label('sum_insured'),g(r,'sum_insured'),x.si.n===0?'Zero':'Negative');
@@ -1124,7 +1136,7 @@ function runChecks(cur,pri,map,S,onP){
     if(o&&x.si.n>S.outlier*o.m) add('C13','Current',r.n,P(r),label('sum_insured'),g(r,'sum_insured'),(x.si.n/o.m).toFixed(1)+'x the '+(p||'file')+' median of '+Math.round(o.m).toLocaleString('en-US')+' ('+o.n.toLocaleString('en-US')+' policies). May be legitimate: check it against the source');}
   // C14 control totals
   const siTotal=rows.reduce((a,r)=>{const x=parsed.get(r); return a+(x.si.ok?x.si.n:0);},0), siBad=rows.filter(r=>parsed.get(r).si.bad).length;
-  if(S.ctlCount!==null&&S.ctlCount!==rows.length) add('C14','Current','','','Row count',String(rows.length),'File has '+rows.length.toLocaleString('en-US')+' rows; admin system says '+S.ctlCount.toLocaleString('en-US')+' (difference '+(rows.length-S.ctlCount)+')');
+  if(S.ctlCount!==null&&S.ctlCount!==rows.length) add('C14','Current','','','Row count',String(rows.length),'File has '+rows.length.toLocaleString('en-US')+' rows ('+C.byId.size.toLocaleString('en-US')+' unique policy IDs); admin system says '+S.ctlCount.toLocaleString('en-US')+' (difference '+(rows.length-S.ctlCount)+')');
   if(S.ctlSI!==null&&Math.abs(S.ctlSI-siTotal)>0.005) add('C14','Current','','','Total sum insured',siTotal.toFixed(2),'File total '+siTotal.toLocaleString('en-US')+'; admin system says '+S.ctlSI.toLocaleString('en-US')+' (difference '+(Math.round((siTotal-S.ctlSI)*100)/100).toLocaleString('en-US')+')'+(siBad?'. '+siBad.toLocaleString('en-US')+' sum insured '+(siBad===1?'value':'values')+' could not be read and '+(siBad===1?'is':'are')+' not in the file total (see C11)':''));
 
   if(onP) onP(0.75);
@@ -1139,13 +1151,15 @@ function runChecks(cur,pri,map,S,onP){
     const pmap=pri.map, pg=PR.g, pById=PR.byId, cById=C.byId;
     const B={open:[0,0],nb:[0,0],rein:[0,0],exit:[0,0],chg:[0,0],late:[0,0],unkin:[0,0],missing:[0,0],badexit:[0,0],dupin:[0,0],dupout:[0,0],dup0:[0,0],close:[0,0]};
     const inc=(k,si)=>{B[k][0]++;B[k][1]+=si;};
+    // Sum insured that cannot be read is left out of the totals, never counted as zero: the totals become known subtotals.
+    B.siBad={open:0,close:0};
     const siOf=v=>v.ok?v.n:0, fmt=n=>n.toLocaleString('en-US');
     const anyIF=(l,px)=>!!l&&l.some(r=>K.inf.has(px.get(r).status));
     const ambMsg=(pl,cl,eff)=>{ const a=ambiguous(pl), b=ambiguous(cl), n=l=>l.length+' different rows';
       return 'Unexplained: policy ID is on '+(a&&b?n(pl)+' last period and '+n(cl)+' this period':a?n(pl)+' in last period\'s file':n(cl)+' in this period\'s file')+', so its movement cannot be classified until the duplicates are resolved ('+(eff>0?'+1':eff<0?'-1':'count effect 0')+')'; };
     for(const [id,prs] of pById){ const pr=prs[0], p=PR.parsed.get(pr), crs=cById.get(id), cr=crs&&crs[0], x=cr&&parsed.get(cr);
       const pIF=K.inf.has(p.status), cIF=!!x&&K.inf.has(x.status);
-      if(pIF) inc('open',siOf(p.si));
+      if(pIF){ inc('open',siOf(p.si)); if(!p.si.ok) B.siBad.open++; }
       if(ambiguous(prs)||ambiguous(crs)){
         if(anyIF(prs,PR.parsed)||anyIF(crs,parsed)){ const eff=(cIF?1:0)-(pIF?1:0);
           if(eff>0) inc('dupin',siOf(x.si)); else if(eff<0) inc('dupout',siOf(p.si)); else inc('dup0',(cIF?siOf(x.si):0)-(pIF?siOf(p.si):0));
@@ -1169,7 +1183,7 @@ function runChecks(cur,pri,map,S,onP){
       for(const [k,a,b] of [['dob',p.dob,x.dob],['issue_date',p.issue,x.issue]]){ const sv=r06Sev(S,k); if(sv!=='Off'&&has(k)&&pmap[k]>=0&&a.ok&&b.ok&&a.iso!==b.iso) add('R06','Current',cr.n,id,label(k),g(cr,k),'Was '+a.iso+' last period',sv); }
       for(const k of ['gender','product']){ const sv=r06Sev(S,k), a=sval(pg(pr,k)).toUpperCase(), b=sval(g(cr,k)).toUpperCase(); if(sv!=='Off'&&has(k)&&pmap[k]>=0&&a&&b&&a!==b) add('R06','Current',cr.n,id,label(k),g(cr,k),'Was '+sval(pg(pr,k))+' last period',sv); }
     }
-    for(const [id,crs] of cById){ const cr=crs[0], x=parsed.get(cr), cIF=K.inf.has(x.status); if(cIF) inc('close',siOf(x.si));
+    for(const [id,crs] of cById){ const cr=crs[0], x=parsed.get(cr), cIF=K.inf.has(x.status); if(cIF){ inc('close',siOf(x.si)); if(!x.si.ok) B.siBad.close++; }
       if(pById.has(id)) continue;
       if(ambiguous(crs)){ if(anyIF(crs,parsed)){ const eff=cIF?1:0; if(eff) inc('dupin',siOf(x.si)); else inc('dup0',0); add('R08','Current',cr.n,id,'Movement',id,ambMsg([],crs,eff)); } continue; }
       if(!cIF) continue;
@@ -1184,11 +1198,13 @@ function runChecks(cur,pri,map,S,onP){
   F.sort((a,b)=>order[a.rule]-order[b.rule]||(a.file===b.file?0:a.file==='Prior'?1:-1)||((+a.row||0)-(+b.row||0))||a._i-b._i);
   F.forEach(f=>{delete f._i; if(!f.sev) f.sev=RULES[order[f.rule]].sev;});
   // In-force portfolio by product, last period vs this period (first row per policy ID, any in-force status).
-  const port={}, pp=(prod,side,si,prem)=>{ const k=prod||'(blank)'; const o=port[k]||(port[k]={cur:[0,0,0],pri:[0,0,0]}); o[side][0]++; o[side][1]+=si.ok?si.n:0; o[side][2]+=prem.ok?prem.n:0; };
-  for(const [,l] of C.byId){ const r=l[0], x=parsed.get(r); if(K.inf.has(x.status)) pp(has('product')?sval(g(r,'product')).toUpperCase():'All products','cur',x.si,x.prem); }
-  if(PR) for(const [,l] of PR.byId){ const r=l[0], x=PR.parsed.get(r); if(K.inf.has(x.status)) pp(PR.has('product')?sval(PR.g(r,'product')).toUpperCase():'All products','pri',x.si,x.prem); }
+  // Policy IDs whose rows differ are left out (the right row is unknown) and counted; exact duplicate rows count once and are counted too.
+  const port={}, pex={cur:{amb:0,exact:0,siBad:0,premBad:0},pri:{amb:0,exact:0,siBad:0,premBad:0}}, pp=(prod,side,si,prem)=>{ const k=prod||'(blank)'; const o=port[k]||(port[k]={cur:[0,0,0,0],pri:[0,0,0,0]}); o[side][0]++; o[side][1]+=si.ok?si.n:0; o[side][2]+=prem.ok?prem.n:0; if(!si.ok){ o[side][3]++; pex[side].siBad++; } if(!prem.ok&&!prem.blank) pex[side].premBad++; };
+  const portSide=(F,side)=>{ for(const [,l] of F.byId){ const px=F.parsed; if(ambiguous(l)){ if(l.some(r=>K.inf.has(px.get(r).status))) pex[side].amb++; continue; }
+      if(l.length>1) pex[side].exact++; const r=l[0], x=px.get(r); if(K.inf.has(x.status)) pp(F.has('product')?sval(F.g(r,'product')).toUpperCase():'All products',side,x.si,x.prem); } };
+  portSide(C,'cur'); if(PR) portSide(PR,'pri');
   const portfolio=Object.keys(port).sort().map(k=>({product:k,...port[k]}));
-  return {findings:F,bridge,rows:rows.length,priorRows:PR?PR.rows.length:null,siTotal,portfolio,hasPremium:has('premium')};
+  return {findings:F,bridge,rows:rows.length,priorRows:PR?PR.rows.length:null,siTotal,portfolio,portEx:pex,hasPremium:has('premium')};
 }
 function ruleStatus(r,findings,map,S,hasPrior){
   if(r.prior&&!hasPrior) return {state:'Skipped',why:'Needs last period\'s file'};
@@ -1262,6 +1278,18 @@ const SELF_TESTS=[
    check:r=>{ if(r.findings.find(f=>f.rule==='R06').sev!=='Warning') return 'expected a warning'; const o=runChecks(tFile([tRow('A1',{prod:'TERM20'}),BASE[1],BASE[2]]),{rows:tFile(BASE).rows,map:TEST_MAP},TEST_MAP,Object.assign({},TEST_S,{r06product:'Off'})); return o.findings.some(f=>f.rule==='R06')?'Off did not skip it':null; }},
   {name:'R07 shows the old value, new value, difference and threshold',rule:'R07',cur:[tRow('A1',{si:'320000'}),BASE[1],BASE[2]],pri:BASE,expect:{R07:1},
    check:r=>r.findings.find(f=>f.rule==='R07').msg==='Was 200,000, now 320,000: +120,000 (+60.0%, threshold 25%)'?null:'message was: '+r.findings.find(f=>f.rule==='R07').msg},
+  {name:'C09 an in-force policy with a termination date after the valuation date is a warning, not a C05 error',rule:'C09',cur:[...BASE,tRow('B1',{term:'2026-12-31'})],expect:{C09:1,C05:0},
+   check:r=>r.findings.find(f=>f.rule==='C09').sev==='Warning'?null:'expected a warning'},
+  {name:'C09 settings: exit with no date as a warning, in force with a past date not checked',rule:'C09',cur:[...BASE,tRow('B1',{status:'Lapsed'}),tRow('B2',{term:'2020-01-01'})],S:{c09exit:'Warning',c09inf:'Off'},expect:{C09:1},
+   check:r=>r.findings.find(f=>f.rule==='C09').sev==='Warning'?null:'expected a warning'},
+  {name:'C01 date of birth can be optional and premium required',rule:'C01',cur:[...BASE,tRow('B1',{dob:''}),tRow('B2',{prem:''})],S:{reqDob:'Optional',reqPrem:'Required'},expect:{C01:1},
+   check:r=>r.findings.find(f=>f.rule==='C01').field==='Premium'?null:'expected the blank premium'},
+  {name:'Unreadable sum insured is left out of the totals and counted, not treated as zero',rule:'R08',cur:[tRow('A1',{si:'200k'}),BASE[1],BASE[2]],pri:BASE,expect:{C11:1,R07:0},
+   check:r=>r.bridge.siBad.close===1&&r.bridge.siBad.open===0&&r.bridge.close[1]===350000&&r.portEx.cur.siBad===1?null:'unreadable sum insured not reported: '+JSON.stringify(r.bridge.siBad)},
+  {name:'In force by product leaves out a policy ID whose rows differ, and counts exact duplicates once',rule:'All',cur:[...BASE,tRow('A1',{si:'300000'}),tRow('A2',{prod:'WL',sex:'M',si:'100000'})],expect:{C02:4},
+   check:r=>{ const g=Object.fromEntries(r.portfolio.map(p=>[p.product,p])); return !g.TERM10&&g.WL.cur[0]===1&&r.portEx.cur.amb===1&&r.portEx.cur.exact===1?null:'portfolio did not hold out the conflicting ID: '+JSON.stringify(r.portEx); }},
+  {name:'Column matching: exact header names map; a header that only contains a known name is a suggestion to confirm',rule:'All',cur:BASE,expect:{},
+   check:()=>{ const a=autoMap(['PolicyholderName','Status','Issue Date']), b=autoMap(['Policy Number','PolicyholderName']); return a.policy_id===0&&a.guess.includes('policy_id')&&b.policy_id===0&&!b.guess.includes('policy_id')?null:'matching wrong'; }},
   {name:'Settings saved by v0.3.0 (one status list, first means in force) are read the same way',rule:'R03',cur:[BASE[0],BASE[1],tRow('A3',{prod:'UL',si:'250000',status:'Lapsed',term:'2026-08-15'})],pri:BASE,S:{inforce:undefined,exits:undefined,other:undefined,statuses:['Active','Lapsed','Surrendered','Death','Matured']},expect:{R03:1,R08:0,C08:0}},
 ];
 function runSelfTests(){
@@ -1355,9 +1383,9 @@ function chips(){ const S=settings(); $('#periodChip').innerHTML=S.start&&S.val?
 // map: field -> column index in this period's file. Last period's file gets its own mapping (resolvePrior),
 // so a renamed or reordered column does not stop the roll-forward. Matching is by header name only, never by content.
 let mapKey='', priKey='', mapSrc={}, pmapUser={}, tplMissing={}, appliedTpl=null, appliedTplObj=null;
-const SRC={saved:['From saved mapping','ok'],name:['Matched by name','ok'],user:['Chosen by you','ok'],same:['Same column name','ok']};
+const SRC={guess:['Suggested: confirm it','warn'],saved:['From saved mapping','ok'],name:['Matched by name','ok'],user:['Chosen by you','ok'],same:['Same column name','ok']};
 function initMap(){ map=autoMap(files.current.headers); mapSrc={}; tplMissing={}; appliedTpl=null; appliedTplObj=null; pmapUser={};
-  for(const f of FIELDS) if(map[f.k]>=0) mapSrc[f.k]='name';
+  for(const f of FIELDS) if(map[f.k]>=0) mapSrc[f.k]=map.guess.includes(f.k)?'guess':'name';
   const b=bestTemplate(files.current.headers); if(b) applyTemplate(b.tp); }
 function resolvePrior(){
   if(!files.prior||!files.current) return null;
@@ -1368,12 +1396,12 @@ function resolvePrior(){
     else { const j=P.indexOf(H[map[k]]);
       if(j>=0){ pm[k]=j; src[k]='same'; }
       else { const t=appliedTplObj?tplFind(appliedTplObj,P,k):-1;
-        if(t>=0){ pm[k]=t; src[k]='saved'; } else if(auto[k]>=0){ pm[k]=auto[k]; src[k]='name'; } else { pm[k]=-1; src[k]='none'; } } }
+        if(t>=0){ pm[k]=t; src[k]='saved'; } else if(auto[k]>=0){ pm[k]=auto[k]; src[k]=auto.guess.includes(k)?'guess':'name'; } else { pm[k]=-1; src[k]='none'; } } }
     if(pm[k]<0) (f.req?missReq:missOpt).push(f.label); }
   return {pm,src,missReq,missOpt};
 }
 function dupOf(m,H){ const seen={}; for(const f of FIELDS){ const i=m[f.k]; if(i<0) continue; if(seen[i]) return {col:H[i]||'(column '+(i+1)+')',a:seen[i],b:f.label}; seen[i]=f.label; } return null; }
-function srcTag(s,i){ if(i<0) return ''; const x=SRC[s]; return x?'<span class="mapok"><svg width="12" height="12"><use href="#i-check"/></svg>'+x[0]+'</span>':''; }
+function srcTag(s,i,k,pri){ if(i<0) return ''; const x=SRC[s]; if(s==='guess') return '<span class="mapwarn">Suggested: the header only contains a known name</span> <button class="btn sm" data-confirm="'+k+'"'+(pri?' data-pri="1"':'')+'>Confirm</button>'; return x?'<span class="mapok"><svg width="12" height="12"><use href="#i-check"/></svg>'+x[0]+'</span>':''; }
 function renderMap(){
   const f=files.current, p=files.prior;
   $('#mapPriHead').hidden=!p;
@@ -1382,15 +1410,16 @@ function renderMap(){
   const opts=(H,sel)=>['<option value="-1">Not in file</option>'].concat(H.map((h,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(h||'(column '+(i+1)+')')+'</option>')).join('');
   const sameCol=(m,k)=>{ const i=m[k]; return i>=0&&FIELDS.some(o=>o.k!==k&&m[o.k]===i); };
   $('#mapBody').innerHTML=FIELDS.map(fl=>{ const k=fl.k, i=map[k];
-    let st=i<0?(fl.req?'<span class="mapbad">Required: choose a column</span>':(mapSrc[k]==='saved'?'<span class="mapno">Not in file, as saved</span>':'<span class="mapno">Not mapped</span>')):srcTag(mapSrc[k],i);
+    let st=i<0?(fl.req?'<span class="mapbad">Required: choose a column</span>':(mapSrc[k]==='saved'?'<span class="mapno">Not in file, as saved</span>':'<span class="mapno">Not mapped</span>')):srcTag(mapSrc[k],i,k);
     if(sameCol(map,k)) st='<span class="mapbad">Same column as another field</span>';
     if(tplMissing[k]&&mapSrc[k]!=='user') st+='<div class="mapnote">Saved column "'+esc(tplMissing[k])+'" is not in this file</div>';
     let pc='';
     if(pr){ if(i<0) pc='<td><span class="msg">Not used</span></td>';
       else { const j=pr.pm[k], s=pr.src[k];
         pc='<td><select id="pmap-'+k+'" aria-label="Column for '+esc(fl.label)+' in last period\'s file">'+opts(p.headers,j)+'</select><div class="mapst">'+
-          (sameCol(pr.pm,k)?'<span class="mapbad">Same column as another field</span>':j<0?(fl.req?'<span class="mapbad">Not found: choose a column</span>':'<span class="mapwarn">Not found: this field is not compared</span>'):srcTag(s,j)+(s!=='same'&&s!=='user'?'<span class="mapnote">Named "'+esc(p.headers[j])+'" last period</span>':''))+'</div></td>'; } }
+          (sameCol(pr.pm,k)?'<span class="mapbad">Same column as another field</span>':j<0?(fl.req?'<span class="mapbad">Not found: choose a column</span>':'<span class="mapwarn">Not found: this field is not compared</span>'):srcTag(s,j,k,true)+(s!=='same'&&s!=='user'&&s!=='guess'?'<span class="mapnote">Named "'+esc(p.headers[j])+'" last period</span>':''))+'</div></td>'; } }
     return '<tr><td><strong>'+esc(fl.label)+'</strong>'+(fl.req?' <span class="req" title="Required">*</span>':'')+'</td><td><select id="map-'+k+'" aria-label="Column for '+esc(fl.label)+'">'+opts(f.headers,i)+'</select><div class="mapst">'+st+'</div></td><td><div class="samples" id="smp-'+k+'">'+(i<0?'':esc(f.rows.slice(0,3).map(r=>sval(r.cells[i])).join('  ·  ')))+'</div></td>'+pc+'</tr>'; }).join('');
+  $$('#mapBody [data-confirm]').forEach(b=>b.onclick=()=>{ const k=b.dataset.confirm; if(b.dataset.pri){ const pr=resolvePrior(); pmapUser[k]=p.headers[pr.pm[k]]; } else mapSrc[k]='user'; renderMap(); validateRun(); });
   for(const fl of FIELDS){ const s=$('#map-'+fl.k); s.onchange=()=>{ map[fl.k]=+s.value; mapSrc[fl.k]='user'; delete tplMissing[fl.k]; renderMap(); validateRun(); $('#map-'+fl.k).focus(); };
     const ps=$('#pmap-'+fl.k); if(ps) ps.onchange=()=>{ pmapUser[fl.k]=+ps.value<0?'':p.headers[+ps.value]; renderMap(); validateRun(); $('#pmap-'+fl.k).focus(); }; }
   // Summary
@@ -1413,6 +1442,7 @@ function validateRun(){
   if(!S.inforce.length){setMsg('List at least one in-force status on Files and period.','bad'); return ok(false);}
   { const seen={}; for(const [k,l] of [['in-force',S.inforce],['exit',S.exits],['other',S.other]]) for(const s of l){ const lo=s.toLowerCase(); if(seen[lo]&&seen[lo]!==k){ setMsg('Status "'+s+'" is on both the '+seen[lo]+' and the '+k+' list. Put it on one.','bad'); return ok(false);} seen[lo]=k; } }
   const pr=resolvePrior();
+  { const g=FIELDS.filter(f=>map[f.k]>=0&&mapSrc[f.k]==='guess').concat(pr?FIELDS.filter(f=>map[f.k]>=0&&pr.src[f.k]==='guess'):[]); if(g.length){ setMsg('Confirm the suggested column for '+[...new Set(g.map(f=>f.label))].join(', ')+' on Column mapping. A header that only contains a known name is never used without your OK.','bad'); return ok(false); } }
   if(pr&&pr.missReq.length){setMsg('Last period\'s file has no column for: '+pr.missReq.join(', ')+'. Choose it on Column mapping.','bad'); return ok(false);}
   if(pr){ const dp=dupOf(pr.pm,files.prior.headers); if(dp){ setMsg('In last period\'s file, "'+dp.col+'" is used for both '+dp.a+' and '+dp.b+'.','bad'); return ok(false); } }
   setMsg(files.prior?'Ready: single-file checks and roll-forward.':'Ready: single-file checks. Add last period\'s file for the roll-forward.','good'); return ok(true);
@@ -1421,7 +1451,7 @@ const list=s=>s.split(',').map(x=>x.trim()).filter(Boolean), numOrNull=v=>v===''
 function settings(){return {val:$('#sVal').value,start:$('#sStart').value,fmt:$('#sFmt').value,ctlCount:numOrNull($('#sCtlCount').value),ctlSI:numOrNull($('#sCtlSI').value),
   ageMin:Number($('#sAgeMin').value),ageMax:Number($('#sAgeMax').value),outlier:Number($('#sOut').value),chg:Number($('#sChg').value),
   inforce:list($('#sInforce').value),exits:list($('#sExit').value),other:list($('#sOther').value),zeroPrem:list($('#sZeroPrem').value),minGroup:Number($('#sMinGrp').value),
-  r06dob:$('#sR06dob').value,r06issue:$('#sR06issue').value,r06gender:$('#sR06gender').value,r06product:$('#sR06product').value,
+  reqDob:$('#sReqDob').value,reqPrem:$('#sReqPrem').value,c09exit:$('#sC09exit').value,c09inf:$('#sC09inf').value,r06dob:$('#sR06dob').value,r06issue:$('#sR06issue').value,r06gender:$('#sR06gender').value,r06product:$('#sR06product').value,
   genders:list($('#sGender').value),products:list($('#sProd').value),aliases:$('#sAlias').value};}
 
 async function run(){
@@ -1458,7 +1488,7 @@ function render(keep){
   const R=result, S=R.S, B=R.bridge;
   const cnt=s=>R.findings.filter(f=>f.sev===s).length, E=cnt('Error'), W=cnt('Warning'), I=cnt('Info');
   const unxN=bridgeUnx(B).n;
-  const openF=R.findings.filter(f=>needsReview(f)&&!noteOf(f)), nExpl=R.findings.filter(f=>noteOf(f)).length;
+  const openF=R.findings.filter(f=>isOpen(f)), nExpl=R.findings.filter(f=>noteOf(f)).length, nAcc=R.findings.filter(f=>accOf(f)).length;
   const oE=openF.filter(f=>f.sev==='Error').length, oW=openF.filter(f=>f.sev==='Warning').length, oU=B?openF.filter(f=>f.rule==='R08').length:0;
   const ready=oE===0&&oU===0;
   // verdict
@@ -1471,14 +1501,14 @@ function render(keep){
   const ring='<div class="ring"><svg viewBox="0 0 132 132" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><circle cx="66" cy="66" r="54" fill="none" stroke="var(--surface-2)" stroke-width="12"/>'+seg(clean,0,'url(#rg)')+seg(warnRows.size,clean,'var(--warn)')+seg(errRows.size,clean+warnRows.size,'var(--err)')+'</svg><div class="lbl"><b>'+(pct>=99.95?'100':pct.toFixed(1))+'%</b><span>rows clean</span></div></div>';
   const v=$('#verdict'); v.style.cssText=ready?'--vcol:var(--ok);--vbg:var(--ok-bg);--vglow:rgba(16,185,129,.16)':'--vcol:var(--err);--vbg:var(--err-bg);--vglow:rgba(225,29,72,.12)';
   v.innerHTML=ring+'<div><span class="status"><svg width="13" height="13"><use href="#'+(ready?'i-check':'i-x')+'"/></svg>'+(ready?'Checks complete':'Action needed')+'</span><h2>'+(ready?'No unresolved errors under rule set '+RULESET_VERSION:'Not ready for sign-off yet')+'</h2><p>'+
-    (ready?(E?'Every error has a reviewer explanation ('+pl(nExpl,'explanation')+'). Read them in the evidence report before signing off.':'No errors, and every movement since last period is explained.')+' This is not a guarantee that the data is complete or correct.'+(oW?' '+pl(oW,'warning')+' to review.':''):verdictText({...R,findings:R.findings.filter(f=>!noteOf(f))},oE,oW,oU,B)+(nExpl?' '+pl(nExpl,'exception')+' already explained.':''))+' '+N(R.rows)+' rows checked in '+R.ms+' ms.</p>'+
+    (ready?(E?'Every error was accepted as a known exception by a named reviewer ('+pl(nAcc,'acceptance')+'). Read them in the evidence report before signing off.':'No errors, and every movement since last period is explained.')+' This is not a guarantee that the data is complete or correct.'+(oW?' '+pl(oW,'warning')+' to review.':''):verdictText({...R,findings:R.findings.filter(f=>isOpen(f))},oE,oW,oU,B)+(nAcc?' '+pl(nAcc,'exception')+' accepted.':'')+(nExpl-nAcc?' '+pl(nExpl-nAcc,'explanation')+' recorded.':''))+' '+N(R.rows)+' rows checked in '+R.ms+' ms.</p>'+
     '<div class="legend"><span style="--c:var(--accent)"><i></i>'+N(clean)+' clean rows</span><span style="--c:var(--warn)"><i></i>'+N(warnRows.size)+' with warnings</span><span style="--c:var(--err)"><i></i>'+N(errRows.size)+' with errors</span>'+(fileErr.length?'<span style="--c:var(--err)"><i></i>'+pl(fileErr.length,'file-level check')+' failed</span>':'')+'</div></div>'+
     '<div class="fp">Result fingerprint<br>'+R.rhash.slice(0,16)+'…<br>Rule set '+RULESET_VERSION+'<br><a class="btn" href="#report">Evidence report</a></div>';
   $('#kpis').innerHTML=[
-    ['Errors',N(oE),oE?'var(--err)':'var(--ok)',oE?'var(--err-bg)':'var(--ok-bg)',oE?'i-x':'i-check',E-oE?N(E-oE)+' explained by a reviewer':'Must be fixed before sign-off'],
-    ['Warnings',N(oW),'var(--warn)','var(--warn-bg)','i-alert',W-oW?N(W-oW)+' explained by a reviewer':'Review and explain'],
+    ['Errors open',N(oE),oE?'var(--err)':'var(--ok)',oE?'var(--err-bg)':'var(--ok-bg)',oE?'i-x':'i-check',(nAcc?N(R.findings.filter(f=>accOf(f)&&f.sev==='Error').length)+' accepted as exceptions. ':'')+(oE?'Correct the source and rerun, or accept':'None open')],
+    ['Warnings open',N(oW),'var(--warn)','var(--warn-bg)','i-alert',W-oW?N(W-oW)+' explained by a reviewer':'Review and explain'],
     ['Explained movements',N(I),'var(--info)','var(--info-bg)','i-flow','New business, exits, reinstated'],
-    ['Unexplained',B?N(oU):'—',B?(oU?'var(--err)':'var(--ok)'):'var(--faint)',B?(oU?'var(--err-bg)':'var(--ok-bg)'):'var(--surface-2)',B&&!oU?'i-check':'i-alert',B?(oU?'Break the roll-forward':unxN?'All explained by a reviewer':'Roll-forward balances'):'Add last period\'s file'],
+    ['Unexplained',B?N(oU):'—',B?(oU?'var(--err)':'var(--ok)'):'var(--faint)',B?(oU?'var(--err-bg)':'var(--ok-bg)'):'var(--surface-2)',B&&!oU?'i-check':'i-alert',B?(oU?'Correct the source and rerun, or accept':unxN?'All accepted as exceptions':'Every movement explained'):'Add last period\'s file'],
   ].map(([k,val,c,cbg,ic,d])=>'<div class="kpi" style="--c:'+c+';--cbg:'+cbg+'"><span class="ico"><svg width="20" height="20"><use href="#'+ic+'"/></svg></span><span class="k">'+k+'</span><span class="v">'+val+'</span><span class="d">'+d+'</span></div>').join('');
   // top rules
   const flagged=R.st.filter(x=>x.state==='Error'||x.state==='Warning').sort((a,b)=>(a.state===b.state?0:a.state==='Error'?-1:1)||b.n-a.n);
@@ -1506,11 +1536,14 @@ function renderRoll(unxN){
   const row=(lbl,rule,c,si,cls,sign)=>'<tr class="'+(cls||'')+'"><td class="'+(cls&&cls.includes('sub')?'indent':'')+'">'+lbl+'</td><td class="mono">'+(rule||'')+'</td><td class="num">'+(sign&&c?sign:'')+N(c)+'</td><td class="num">'+(sign&&si?sign:'')+N(Math.abs(si))+'</td></tr>';
   const U=bridgeUnx(B), uSI=U.netSI, sl=statusLists(S), dupN=B.dupin[0]+B.dupout[0]+B.dup0[0], dupC=B.dupin[0]-B.dupout[0], dupSI=B.dupin[1]-B.dupout[1]+B.dup0[1];
   let t='<p class="lede">Policies in force at the end of last period, rolled forward to '+esc(S.val)+' for the period starting '+esc(S.start)+'. In force means status '+esc(sl.inforce.map(x=>'"'+x+'"').join(', '))+'.</p>';
-  t+=unxN?'<div class="note"><svg width="18" height="18" style="color:var(--err)"><use href="#i-alert"/></svg><div><strong>'+N(unxN)+' policies moved without an explanation.</strong> Explained movements give '+N(exp)+' and the file has '+N(B.close[0])+(exp===B.close[0]?'. The totals agree only because the unexplained movements cancel out, which is why each policy is checked.':'.')+' <a href="#exceptions" id="seeR08">See the policies</a></div></div>'
-        :'<div class="note ok"><svg width="18" height="18" style="color:var(--ok)"><use href="#i-check"/></svg><div><strong>Every movement is explained.</strong> '+N(B.open[0])+' + '+N(B.nb[0])+' + '+N(B.rein[0])+' − '+N(B.exit[0])+' = '+N(B.close[0])+'.</div></div>';
+  const expl=B.nb[0]+B.rein[0]-B.exit[0], gap=B.close[0]-(B.open[0]+expl), sb=B.siBad||{open:0,close:0};
+  t+='<div class="card"><h2>Two separate tests</h2><div class="tests2">'+
+    '<div class="'+(gap?'bad':'good')+'"><strong>1. Does the count bridge?</strong> Opening '+N(B.open[0])+' + explained movements '+(expl>=0?'+':'−')+N(Math.abs(expl))+' = '+N(B.open[0]+expl)+'; the file closes at '+N(B.close[0])+(gap?' (difference '+(gap>0?'+':'−')+N(Math.abs(gap))+').':'.')+'</div>'+
+    '<div class="'+(U.n?'bad':'good')+'"><strong>2. Is every movement explained?</strong> '+(U.n?N(U.n)+' '+(U.n===1?'policy has':'policies have')+' no explained movement, each listed under R08 (<a href="#exceptions" id="seeR08">see them</a>; '+N(U.inN)+' in, '+N(U.outN)+' out'+(B.dup0[0]?', '+N(B.dup0[0])+' with no count effect':'')+'). A bridge can agree while these cancel out, so both tests are needed.':'Yes. Every policy that moved is new business, an exit or a reinstatement.')+'</div></div></div>';
+  if(sb.open||sb.close) t+='<div class="note"><svg width="18" height="18" style="color:var(--warn)"><use href="#i-alert"/></svg><div><strong>Sum insured totals are incomplete.</strong> '+N(sb.open)+' in force at opening and '+N(sb.close)+' at closing have a sum insured that cannot be read (C11). They are counted as policies, but their amounts are not in the totals below, which are known subtotals marked *.</div></div>';
   t+='<div class="card"><h2>Policy count bridge</h2><p class="sub">Axis starts above zero so small movements are visible.</p><div class="chart">'+waterfall(B)+'</div></div>';
   t+='<div class="tbl-wrap"><table class="bridge"><thead><tr><th>Movement</th><th>Rule</th><th class="num">Policies</th><th class="num">Sum insured</th></tr></thead><tbody>'+
-    row('Opening in force','',B.open[0],B.open[1])+
+    row('Opening in force','',B.open[0],B.open[1])+(sb.open?'<tr class="zero"><td class="indent" colspan="4">* opening sum insured excludes '+N(sb.open)+' unreadable</td></tr>':'')+
     row('New business issued in period','R01',B.nb[0],B.nb[1],'','+')+
     row('Reinstated','R05',B.rein[0],B.rein[1],'','+')+
     row('Exits recorded in period','R03',B.exit[0],-B.exit[1],'','−')+
@@ -1521,7 +1554,7 @@ function renderRoll(unxN){
     row('Left in force with a bad status or exit date','R08',B.badexit[0],-B.badexit[1],'unx sub'+(B.badexit[0]?'':' zero'),'−')+
     row('In force now, last period\'s status not in force or an exit','R08',B.unkin[0],B.unkin[1],'unx sub'+(B.unkin[0]?'':' zero'),'+')+
     '<tr class="unx sub'+(dupN?'':' zero')+'"><td class="indent">Policy ID on more than one different row ('+N(dupN)+' '+(dupN===1?'policy':'policies')+')</td><td class="mono">R08</td><td class="num">'+(dupC>0?'+':dupC<0?'−':'')+N(Math.abs(dupC))+'</td><td class="num">'+(dupSI>0?'+':dupSI<0?'−':'')+N(Math.abs(dupSI))+'</td></tr>'+
-    '<tr><td class="tot">Closing in force</td><td class="tot"></td><td class="num tot">'+N(B.close[0])+'</td><td class="num tot">'+N(B.close[1])+'</td></tr></tbody></table></div>';
+    '<tr><td class="tot">Closing in force</td><td class="tot"></td><td class="num tot">'+N(B.close[0])+'</td><td class="num tot">'+N(B.close[1])+(sb.close?' *':'')+'</td></tr>'+(sb.close?'<tr class="zero"><td class="indent" colspan="4">* closing sum insured excludes '+N(sb.close)+' unreadable; the full total is unavailable until they are corrected</td></tr>':'')+'</tbody></table></div>';
   $('#paneRoll').innerHTML=t+portfolioCard(R);
   const s8=$('#seeR08'); if(s8) s8.onclick=e=>{e.preventDefault(); openRule('R08');};
 }
@@ -1532,13 +1565,22 @@ let notes={}; try{ notes=JSON.parse(localStorage.getItem(NKEY)||'{}')||{}; }catc
 const nkey=f=>[f.rule,f.file,f.policy||'',f.field||'',f.value||''].join('␟');
 const needsReview=f=>f.sev==='Error'||f.sev==='Warning';
 const noteOf=f=>needsReview(f)?(notes[nkey(f)]||null):null;
+// An explanation documents a finding. It closes a warning, but an error stays open until a named reviewer accepts it as a known exception.
+// Correcting the source data and running again is the other way an error goes away: the finding is then no longer there.
+const accOf=f=>{ const n=noteOf(f); return n&&n.acc?n.acc:null; };
+const isOpen=f=>needsReview(f)&&!(noteOf(f)&&(f.sev==='Warning'||accOf(f)));
+const RKEY='datacheck.reviewer.v1'; let myName=''; try{ myName=localStorage.getItem(RKEY)||''; }catch(e){}
+function rememberName(n){ myName=n; try{ localStorage.setItem(RKEY,n); }catch(e){} }
+const statusOf=f=>{ if(!needsReview(f)) return 'Not needed'; const n=noteOf(f), a=accOf(f); return a?'Accepted exception':n?(f.sev==='Warning'?'Explained':'Explained, still open'):'Open'; };
 function storeNotes(){ try{ localStorage.setItem(NKEY,JSON.stringify(notes)); }catch(e){ toast('This browser blocks saving, so explanations last only until the page closes.'); } }
-function setNote(fs,text){ const at=new Date().toISOString().slice(0,10); text=String(text||'').trim().slice(0,1000);
-  for(const f of fs){ const k=nkey(f); if(text) notes[k]={note:text,at}; else delete notes[k]; } storeNotes(); render(true); }
-function explanations(){ return result?result.findings.filter(f=>noteOf(f)).map(f=>({rule:f.rule,severity:f.sev,file:f.file==='Prior'?'last_period':'this_period',row:f.row,policy:f.policy,field:f.field,value:f.value,explanation:noteOf(f).note,explained_on:noteOf(f).at})):[]; }
+function setNote(fs,text,by,accept){ const at=new Date().toISOString().slice(0,10); text=String(text||'').trim().slice(0,1000); by=String(by||'').trim().slice(0,80);
+  for(const f of fs){ const k=nkey(f); if(text) notes[k]={note:text,at,by,...(accept&&f.sev==='Error'?{acc:{by,at}}:{})}; else delete notes[k]; } storeNotes(); render(true); }
+function explanations(){ return result?result.findings.filter(f=>noteOf(f)).map(f=>({rule:f.rule,severity:f.sev,file:f.file==='Prior'?'last_period':'this_period',row:f.row,policy:f.policy,field:f.field,value:f.value,explanation:noteOf(f).note,explained_by:noteOf(f).by||'',explained_on:noteOf(f).at,status:statusOf(f),accepted_by:accOf(f)?accOf(f).by:'',accepted_on:accOf(f)?accOf(f).at:''})):[]; }
 
 // ---------- In force by product ----------
-function portTotals(R){ const P=R.portfolio||[], tot={product:'Total',cur:[0,0,0],pri:[0,0,0]}; for(const p of P) for(const s of ['cur','pri']) for(let i=0;i<3;i++) tot[s][i]+=p[s][i]; return {P,tot}; }
+function portTotals(R){ const P=R.portfolio||[], tot={product:'Total',cur:[0,0,0,0],pri:[0,0,0,0]}; for(const p of P) for(const s of ['cur','pri']) for(let i=0;i<4;i++) tot[s][i]+=p[s][i]||0; return {P,tot}; }
+function portNote(R){ const e=R.portEx; if(!e) return ''; const side=(s,w)=>{ const x=e[s], a=[]; if(x.amb) a.push(pl(x.amb,'policy ID')+' with conflicting rows left out'); if(x.exact) a.push(pl(x.exact,'policy ID')+' with exact duplicate rows counted once'); if(x.siBad) a.push(N(x.siBad)+(x.siBad===1?' policy':' policies')+' with unreadable sum insured, so totals marked * are known subtotals and their change is not shown'); return a.length?w+': '+a.join('; ')+'.':''; };
+  return [side('cur','This period'),R.hasPrior?side('pri','Last period'):''].filter(Boolean).join(' '); }
 const pctChg=(a,b)=>a?(b-a)/a*100:(b?null:0);
 const fmtChg=c=>c===null?'new':(c>0?'+':c<0?'−':'')+Math.abs(c).toFixed(1)+'%';
 function portfolioCard(R){
@@ -1547,10 +1589,12 @@ function portfolioCard(R){
   const money=v=>N(v);
   const trio=(a,b)=>'<td class="num gl">'+money(a)+'</td><td class="num">'+money(b)+'</td><td class="num chg'+(Math.abs(pctChg(a,b)??Infinity)>=thr?' big':'')+'">'+fmtChg(pctChg(a,b))+'</td>';
   const one=v=>'<td class="num gl">'+money(v)+'</td>';
-  const line=(p,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td class="mono">'+esc(p.product)+'</td>'+(hp?trio(p.pri[0],p.cur[0])+trio(p.pri[1],p.cur[1])+(prem?trio(p.pri[2],p.cur[2]):''):one(p.cur[0])+one(p.cur[1])+(prem?one(p.cur[2]):''))+'</tr>';
+  const star=(v,b)=>money(v)+(b?'*':'');
+  const trioS=(a,b,ba,bb)=>'<td class="num gl">'+star(a,ba)+'</td><td class="num">'+star(b,bb)+'</td><td class="num chg'+(!(ba||bb)&&Math.abs(pctChg(a,b)??Infinity)>=thr?' big':'')+'" title="'+(ba||bb?'Not shown: a total is incomplete':'')+'">'+(ba||bb?'–':fmtChg(pctChg(a,b)))+'</td>';
+  const line=(p,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td class="mono">'+esc(p.product)+'</td>'+(hp?trio(p.pri[0],p.cur[0])+trioS(p.pri[1],p.cur[1],p.pri[3],p.cur[3])+(prem?trio(p.pri[2],p.cur[2]):''):one(p.cur[0])+one(p.cur[1])+(prem?one(p.cur[2]):''))+'</tr>';
   const g=t=>hp?'<th class="grp" colspan="3">'+t+'</th>':'<th class="num gl">'+t+'</th>';
   const sub=hp?'<tr><th></th>'+['Policies','Sum insured'].concat(prem?['Premium']:[]).map(()=>'<th class="num gl">Last</th><th class="num">This</th><th class="num">Change</th>').join('')+'</tr>':'';
-  return '<div class="card portcard"><h2>In force by product</h2><p class="sub">Policies in force on each date (status '+esc(statusLists(S).inforce.map(x=>'"'+x+'"').join(', '))+'), each policy ID counted once.'+(hp?' Changes of '+esc(thr)+'% or more are highlighted, the same threshold as R07.':' Add last period\'s file to compare.')+'</p>'+
+  return '<div class="card portcard"><h2>In force by product</h2><p class="sub">Policies in force on each date (status '+esc(statusLists(S).inforce.map(x=>'"'+x+'"').join(', '))+'), each policy ID counted once.'+(hp?' Changes of '+esc(thr)+'% or more are highlighted, the same threshold as R07.':' Add last period\'s file to compare.')+(portNote(R)?' <strong>'+esc(portNote(R))+'</strong>':'')+'</p>'+
     '<div class="tbl-wrap" style="box-shadow:none"><table class="port"><thead><tr><th>Product</th>'+g('Policies')+g('Sum insured')+(prem?g('Annual premium'):'')+'</tr>'+sub+'</thead><tbody>'+P.map(p=>line(p)).join('')+(P.length>1?line(tot,'tot'):'')+'</tbody></table></div></div>';
 }
 
@@ -1562,9 +1606,9 @@ function storeSO(){ const ks=Object.keys(so.runs); if(ks.length>60) ks.sort((a,b
 const todayISO=()=>ymdLocal(new Date());
 function signoff(){ const r=(result&&so.runs[result.rhash])||{};
   return {block:so.block||'',prepared_by:so.preparer||'',reviewed_by:so.reviewer||'',reviewer_role:so.role||'',date:r.date||todayISO(),decision:DECISIONS.includes(r.decision)?r.decision:'',notes:r.notes||''}; }
-function openCounts(){ const R=result,B=R.bridge, sev=s=>R.findings.filter(f=>f.sev===s).length, open=R.findings.filter(f=>needsReview(f)&&!noteOf(f));
+function openCounts(){ const R=result,B=R.bridge, sev=s=>R.findings.filter(f=>f.sev===s).length, open=R.findings.filter(f=>isOpen(f));
   const oE=open.filter(f=>f.sev==='Error').length, oU=B?open.filter(f=>f.rule==='R08').length:0;
-  return {E:sev('Error'),W:sev('Warning'),oE,oW:open.filter(f=>f.sev==='Warning').length,unx:bridgeUnx(B).n,oU,nExpl:R.findings.filter(f=>noteOf(f)).length,ready:oE===0&&oU===0}; }
+  return {E:sev('Error'),W:sev('Warning'),oE,oW:open.filter(f=>f.sev==='Warning').length,unx:bridgeUnx(B).n,oU,nExpl:R.findings.filter(f=>noteOf(f)).length,nAcc:R.findings.filter(f=>accOf(f)).length,ready:oE===0&&oU===0}; }
 function signoffCard(){ const s=signoff();
   return '<div class="card signcard"><div class="footbar" style="align-items:flex-start;margin:0 0 14px"><div><h2>Sign-off</h2><p class="sub" style="margin:0">Record who prepared and reviewed this run, then download a one-page summary to sign. Saved in this browser only. It never changes the findings fingerprint.</p></div></div>'+
     '<div class="form">'+
@@ -1591,7 +1635,7 @@ function soWarn(){ const s=signoff(), c=openCounts(), m=$('#soMsg'); if(!m) retu
   m.textContent=t; m.className='msg'+(cls?' '+cls:''); }
 function noteGroups(){ const g=new Map(); for(const x of explanations()){ let e=g.get(x.explanation); if(!e){ e={note:x.explanation,n:0,rules:new Set(),date:x.explained_on}; g.set(x.explanation,e); } e.n++; e.rules.add(x.rule); if(x.explained_on>e.date) e.date=x.explained_on; }
   return [...g.values()].sort((a,b)=>b.n-a.n||a.note.localeCompare(b.note)); }
-function ruleRows(){ const m=new Map(); for(const f of result.findings){ if(!needsReview(f)) continue; const key=f.rule+'|'+f.sev; let e=m.get(key); if(!e){ const r=RULES.find(x=>x.id===f.rule)||{name:f.rule}; e={id:f.rule,name:r.name,sev:f.sev,n:0,x:0}; m.set(key,e); } e.n++; if(noteOf(f)) e.x++; }
+function ruleRows(){ const m=new Map(); for(const f of result.findings){ if(!needsReview(f)) continue; const key=f.rule+'|'+f.sev; let e=m.get(key); if(!e){ const r=RULES.find(x=>x.id===f.rule)||{name:f.rule}; e={id:f.rule,name:r.name,sev:f.sev,n:0,x:0}; m.set(key,e); } e.n++; if(!isOpen(f)) e.x++; }
   return [...m.values()].sort((a,b)=>(a.sev===b.sev?0:a.sev==='Error'?-1:1)||(b.n-b.x)-(a.n-a.x)||b.n-a.n||a.id.localeCompare(b.id)); }
 
 // One A4 page. Everything is drawn with fixed row heights so the page never overflows: long lists are cut and the rest is pointed to the full report.
@@ -1610,13 +1654,13 @@ function drawSignoff(doc){
   // Status banner
   y+=12; const rd=c.ready; doc.setFillColor(...(rd?OKBG:ERRBG)); doc.roundedRect(M,y,CW,36,6,6,'F'); doc.setFillColor(...(rd?OK:ERR)); doc.roundedRect(M,y,4,36,2,2,'F');
   font(12,'bold'); col(rd?OK:ERR); doc.text(rd?'Checks complete: no unresolved errors under rule set '+RULESET_VERSION:'Not ready for sign-off',M+14,y+15);
-  font(8.5); col(INK); doc.text(fit(rd?(c.E?'Every error has a reviewer explanation ('+pl(c.nExpl,'explanation')+'). ':'No errors. ')+(B?'Every movement since last period is explained.':'Roll-forward not run: no last-period file.')+(c.oW?' '+pl(c.oW,'warning')+' not yet explained.':''):
-    [c.oE?pl(c.oE,'error')+' still '+(c.oE===1?'needs':'need')+' review':'',c.oU?'including '+pl(c.oU,'unexplained movement'):''].filter(Boolean).join(', ')+'.'+(c.nExpl?' '+pl(c.nExpl,'exception')+' already explained.':''),CW-28),M+14,y+28);
+  font(8.5); col(INK); doc.text(fit(rd?(c.E?'Every error was accepted as a known exception by a named reviewer ('+pl(c.nAcc,'acceptance')+'). ':'No errors. ')+(B?'Every movement since last period is explained.':'Roll-forward not run: no last-period file.')+(c.oW?' '+pl(c.oW,'warning')+' not yet explained.':''):
+    [c.oE?pl(c.oE,'error')+' still '+(c.oE===1?'needs':'need')+' review':'',c.oU?'including '+pl(c.oU,'unexplained movement'):''].filter(Boolean).join(', ')+'.'+(c.nAcc?' '+pl(c.nAcc,'exception')+' accepted.':''),CW-28),M+14,y+28);
   // KPI tiles
   y+=48; const tiles=[['Rows checked',N(R.rows),R.manifest.files.prior?'Last period '+N(R.manifest.files.prior.rows_read):'No last-period file',INK],
-    ['Errors open',N(c.oE),'of '+N(c.E)+(c.E?', '+N(c.E-c.oE)+' explained':''),c.oE?ERR:OK],
+    ['Errors open',N(c.oE),'of '+N(c.E)+(c.E?', '+N(c.E-c.oE)+' accepted':''),c.oE?ERR:OK],
     ['Warnings open',N(c.oW),'of '+N(c.W)+(c.W?', '+N(c.W-c.oW)+' explained':''),c.oW?WARN:OK],
-    ['Unexplained movements',B?N(c.oU):'n/a',B?(c.unx?'of '+N(c.unx)+', '+N(c.unx-c.oU)+' explained':'Roll-forward balances'):'Add last period\'s file',B?(c.oU?ERR:OK):MUT]];
+    ['Unexplained movements',B?N(c.oU):'n/a',B?(c.unx?'of '+N(c.unx)+', '+N(c.unx-c.oU)+' accepted':'Every movement explained'):'Add last period\'s file',B?(c.oU?ERR:OK):MUT]];
   const tw=(CW-3*8)/4; tiles.forEach(([k,v,d,cc],i)=>{ const x=M+i*(tw+8); doc.setDrawColor(...LINE); doc.setLineWidth(.6); doc.roundedRect(x,y,tw,50,5,5,'S');
     font(7.5,'bold'); col(MUT); doc.text(k.toUpperCase(),x+9,y+13); font(16,'bold'); col(cc); doc.text(v,x+9,y+31); font(7.5); col(MUT); doc.text(fit(d,tw-16),x+9,y+43); });
   y+=50;
@@ -1626,7 +1670,7 @@ function drawSignoff(doc){
   font(8.5); col(INK);
   if(B){ const u=bridgeUnx(B), uin=u.inN, uout=u.outN;
     const ln=t('Opening '+N(B.open[0])+'  +  new business '+N(B.nb[0])+'  +  reinstated '+N(B.rein[0])+'  -  exits '+N(B.exit[0])+(uin||uout?'  +  unexplained in '+N(uin)+'  -  unexplained out '+N(uout):'')+'  =  closing '+N(B.close[0]));
-    doc.text(ln,M,y+9); font(7.5); col(MUT); doc.text(t('Sum insured: opening '+N(B.open[1])+', closing '+N(B.close[1])+'. '+(c.unx?pl(c.unx,'policy')+' moved without an explanation (R02, R04, R08).':'Every policy movement is explained.')),M,y+20); y+=22; }
+    doc.text(ln,M,y+9); font(7.5); col(MUT); doc.text(t('Sum insured: opening '+N(B.open[1])+(B.siBad.open?'*':'')+', closing '+N(B.close[1])+(B.siBad.close?'*':'')+'. '+(B.siBad.open||B.siBad.close?'*Known subtotal: '+N(B.siBad.open+B.siBad.close)+' unreadable amounts left out. ':'')+(c.unx?pl(c.unx,'policy')+' moved without an explanation (R02, R04, R08).':'Every policy movement is explained.')),M,y+20); y+=22; }
   else { doc.text('Not run. Load last period\'s file to reconcile the movement policy by policy.',M,y+9); y+=11; }
   // Files
   head('Files checked');
@@ -1641,7 +1685,7 @@ function drawSignoff(doc){
   head('Exceptions by rule'+(rr.length?'':''));
   if(rr.length){ const body=rr.slice(0,nr).map(r=>[r.id,t(r.name),r.sev,N(r.n),N(r.x),N(r.n-r.x)]);
     if(rr.length>nr){ const rest=rr.slice(nr); body.push(['',t('+ '+pl(rest.length,'more rule')+' (see the full evidence report)'),'',N(rest.reduce((a,r)=>a+r.n,0)),N(rest.reduce((a,r)=>a+r.x,0)),N(rest.reduce((a,r)=>a+r.n-r.x,0))]); }
-    doc.autoTable({...base,startY:y+3,head:[['Rule','Check','Severity','Flagged','Explained','Open']],body,
+    doc.autoTable({...base,startY:y+3,head:[['Rule','Check','Severity','Flagged','Closed','Open']],body,
       columnStyles:{0:{font:'courier',cellWidth:34},2:{cellWidth:52},3:{halign:'right',cellWidth:50},4:{halign:'right',cellWidth:52},5:{halign:'right',cellWidth:44,fontStyle:'bold'}},
       didParseCell:d=>{ if(d.section==='head'&&d.column.index>=3) d.cell.styles.halign='right'; if(d.section!=='body') return; const r=rr[d.row.index];
         if(d.column.index===2&&r) d.cell.styles.textColor=r.sev==='Error'?ERR:WARN; if(d.column.index===5&&r) d.cell.styles.textColor=r.n-r.x?(r.sev==='Error'?ERR:WARN):OK; if(!r) d.cell.styles.textColor=MUT; }});
@@ -1690,41 +1734,45 @@ function buildXlsx(unxN){
     ...Object.entries(R.manifest.files).map(([k,f])=>[(k==='current'?'This period':'Last period')+' SHA-256',f.sha256]),[],
     ['Errors',E],['Warnings',W],['Explained by a reviewer',ex.length],['Roll-forward',B?(unxN?'Does not balance ('+unxN+' unexplained)':'Balances'):'Not run'],[],['Findings fingerprint (SHA-256)',R.rhash],['Self-tests passed',stPass+' of '+selfTests.length],['Note',DISCLAIMER],[],...(so=>[['Sign-off decision',so.decision||'Not recorded'],['Prepared by',so.prepared_by],['Reviewed by',so.reviewed_by+(so.reviewer_role?' ('+so.reviewer_role+')':'')],['Sign-off date',so.date],['Reviewer notes',so.notes]])(signoff())];
   sheet('Summary',sum,[32,90]);
-  sheet('Exceptions',[['Rule','Severity','File','Row','Policy','Field','Value as in file','Why it was flagged','Reviewer explanation','Explained on']].concat(
-    R.findings.map(f=>{const n=noteOf(f); return [f.rule,f.sev,f.file==='Prior'?'Last period':'This period',f.row||'',f.policy||'',f.field,f.value,f.msg,n?n.note:'',n?n.at:''];})),[7,10,12,8,14,18,20,60,50,12],1);
+  sheet('Exceptions',[['Rule','Severity','File','Row','Policy','Field','Value as in file','Why it was flagged','Review status','Reviewer explanation','Explained by','Explained on','Accepted by','Accepted on']].concat(
+    R.findings.map(f=>{const n=noteOf(f), a=accOf(f); return [f.rule,f.sev,f.file==='Prior'?'Last period':'This period',f.row||'',f.policy||'',f.field,f.value,f.msg,statusOf(f),n?n.note:'',n?n.by||'':'',n?n.at:'',a?a.by:'',a?a.at:''];})),[7,10,12,8,14,18,20,60,20,50,18,12,18,12],1);
   if(B) sheet('Roll-forward',[['Movement','Rule','Policies','Sum insured'],['Opening in force','',B.open[0],B.open[1]],['New business issued in period','R01',B.nb[0],B.nb[1]],['Reinstated','R05',B.rein[0],B.rein[1]],['Exits recorded in period','R03',-B.exit[0],-B.exit[1]],
-    ['Unexplained: new, issued outside the period','R02',B.late[0],B.late[1]],['Unexplained: missing with no exit record','R04',-B.missing[0],-B.missing[1]],['Unexplained: bad status or exit date','R08',-B.badexit[0],-B.badexit[1]],['Unexplained: in force now, last period\'s status not in force or an exit','R08',B.unkin[0],B.unkin[1]],['Unexplained: policy ID on more than one different row (net)','R08',B.dupin[0]-B.dupout[0],B.dupin[1]-B.dupout[1]+B.dup0[1]],['Closing in force','',B.close[0],B.close[1]],[],['Sum insured changes on continuing policies','R07',B.chg[0],B.chg[1]]],[44,8,12,18]);
+    ['Unexplained: new, issued outside the period','R02',B.late[0],B.late[1]],['Unexplained: missing with no exit record','R04',-B.missing[0],-B.missing[1]],['Unexplained: bad status or exit date','R08',-B.badexit[0],-B.badexit[1]],['Unexplained: in force now, last period\'s status not in force or an exit','R08',B.unkin[0],B.unkin[1]],['Unexplained: policy ID on more than one different row (net)','R08',B.dupin[0]-B.dupout[0],B.dupin[1]-B.dupout[1]+B.dup0[1]],['Closing in force','',B.close[0],B.close[1]],[],['Sum insured changes on continuing policies','R07',B.chg[0],B.chg[1]],[],['Policies with unreadable sum insured, left out of the opening total','C11',B.siBad.open,''],['Policies with unreadable sum insured, left out of the closing total','C11',B.siBad.close,''],['Count bridge: opening + explained movements - closing','',B.open[0]+B.nb[0]+B.rein[0]-B.exit[0]-B.close[0],''],['Policies with no explained movement','R08',bridgeUnx(B).n,'']],[60,8,12,18]);
   const {P,tot}=portTotals(R), rows=P.length>1?P.concat([tot]):P, pc=(a,b)=>{const c=pctChg(a,b); return c===null?'new':Math.round(c*10)/10;};
   if(rows.length) sheet('By product',[R.hasPrior?['Product','Policies last','Policies this','Policies change %','Sum insured last','Sum insured this','Sum insured change %'].concat(R.hasPremium?['Premium last','Premium this','Premium change %']:[]):['Product','Policies','Sum insured'].concat(R.hasPremium?['Premium']:[])]
     .concat(rows.map(p=>R.hasPrior?[p.product,p.pri[0],p.cur[0],pc(p.pri[0],p.cur[0]),p.pri[1],p.cur[1],pc(p.pri[1],p.cur[1])].concat(R.hasPremium?[Math.round(p.pri[2]*100)/100,Math.round(p.cur[2]*100)/100,pc(p.pri[2],p.cur[2])]:[]):[p.product,p.cur[0],p.cur[1]].concat(R.hasPremium?[Math.round(p.cur[2]*100)/100]:[]))),[14,13,13,16,18,18,19,16,16,16]);
+  if(portNote(R)) sheet('By product notes',[['Note'],[portNote(R)]],[120]);
   sheet('Rules',[['ID','Rule','Definition, with the settings used','Result','Rows']].concat(R.st.map(x=>[x.r.id,x.r.name,ruleDef(x.r.id,S),x.state==='Info'?'Explained':x.state,x.state==='Skipped'?'':x.n])),[6,40,90,12,8],1);
   return new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 
 let excLimit=100, excList=[];
 function filtered(){ const r=$('#fRule').value, s=$('#fSev').value, fl=$('#fFile').value, t=$('#fText').value.trim().toLowerCase(), rv=$('#fReview').value;
-  return result?result.findings.filter(f=>(!r||f.rule===r)&&(!s||f.sev===s)&&(!fl||f.file===fl)&&(!rv||(rv==='open'?needsReview(f)&&!noteOf(f):!!noteOf(f)))&&(!t||(f.policy+' '+f.field+' '+f.value+' '+f.msg+' '+((noteOf(f)||{}).note||'')).toLowerCase().includes(t))):[]; }
+  return result?result.findings.filter(f=>(!r||f.rule===r)&&(!s||f.sev===s)&&(!fl||f.file===fl)&&(!rv||(rv==='open'?isOpen(f):rv==='expl'?isOpen(f)&&!!noteOf(f):rv==='acc'?!!accOf(f):needsReview(f)&&!isOpen(f)))&&(!t||(f.policy+' '+f.field+' '+f.value+' '+f.msg+' '+((noteOf(f)||{}).note||'')).toLowerCase().includes(t))):[]; }
 function renderExc(reset=true){ if(reset) excLimit=100; const L=filtered();
   excList=L;
   const rvCell=(f,i)=>{ if(!needsReview(f)) return '<td><span class="msg">Not needed</span></td>'; const n=noteOf(f);
-    return '<td>'+(n?'<div class="rv"><span class="pill p-Pass">Explained</span><span class="txt">'+esc(n.note)+'</span><button class="btn sm ghost" data-edit="'+i+'">Edit</button></div>':'<button class="btn sm" data-edit="'+i+'">Explain</button>')+'</td>'; };
-  $('#excBody').innerHTML=L.length?L.slice(0,excLimit).map((f,i)=>'<tr'+(noteOf(f)?' class="explained"':'')+'><td class="mono">'+f.rule+'</td><td><span class="pill p-'+f.sev+'">'+f.sev+'</span></td><td>'+(f.file==='Prior'?'Last period':'This period')+'</td><td class="num mono">'+esc(f.row||'—')+'</td><td class="mono">'+esc(f.policy||'—')+'</td><td>'+esc(f.field)+'</td><td class="val">'+(f.value===''?'<span class="msg">(blank)</span>':esc(f.value))+'</td><td>'+esc(f.msg)+'</td>'+rvCell(f,i)+'</tr>').join(''):'<tr><td colspan="9" class="empty">'+(result?'No rows match these filters.':'Run the checks to see exceptions.')+'</td></tr>';
+    const a=accOf(f), pill=a?'<span class="pill p-Pass">Accepted by '+esc(a.by)+'</span>':f.sev==='Warning'?'<span class="pill p-Pass">Explained</span>':'<span class="pill p-Warning">Explained, still open</span>';
+    return '<td>'+(n?'<div class="rv">'+pill+'<span class="txt">'+esc(n.note)+(n.by?' <span class="msg">('+esc(n.by)+')</span>':'')+'</span><button class="btn sm ghost" data-edit="'+i+'">'+(f.sev==='Error'&&!a?'Edit or accept':'Edit')+'</button></div>':'<button class="btn sm" data-edit="'+i+'">'+(f.sev==='Error'?'Explain or accept':'Explain')+'</button>')+'</td>'; };
+  $('#excBody').innerHTML=L.length?L.slice(0,excLimit).map((f,i)=>'<tr'+(needsReview(f)&&!isOpen(f)?' class="explained"':'')+'><td class="mono">'+f.rule+'</td><td><span class="pill p-'+f.sev+'">'+f.sev+'</span></td><td>'+(f.file==='Prior'?'Last period':'This period')+'</td><td class="num mono">'+esc(f.row||'—')+'</td><td class="mono">'+esc(f.policy||'—')+'</td><td>'+esc(f.field)+'</td><td class="val">'+(f.value===''?'<span class="msg">(blank)</span>':esc(f.value))+'</td><td>'+esc(f.msg)+'</td>'+rvCell(f,i)+'</tr>').join(''):'<tr><td colspan="9" class="empty">'+(result?'No rows match these filters.':'Run the checks to see exceptions.')+'</td></tr>';
   $('#excCount').textContent=result?'Showing '+N(Math.min(excLimit,L.length))+' of '+N(L.length)+'. Row numbers are the row numbers you see when you open the file in Excel.':'';
   $('#excMore').hidden=L.length<=excLimit;
-  const openN=L.filter(f=>needsReview(f)&&!noteOf(f)).length; $('#bulkOpen').hidden=openN<2; $('#bulkOpen').textContent='Explain all '+N(openN)+' that match';
+  const openN=L.filter(f=>isOpen(f)).length; $('#bulkOpen').hidden=openN<2; $('#bulkOpen').textContent='Explain all '+N(openN)+' that match';
   $$('#excBody [data-edit]').forEach(b=>b.onclick=()=>openNoteEditor(b)); }
 function openNoteEditor(btn){
   $$('#excBody tr.noterow').forEach(r=>r.remove());
   const f=excList[+btn.dataset.edit], tr=btn.closest('tr'), n=noteOf(f), ed=document.createElement('tr'); ed.className='noterow';
-  ed.innerHTML='<td colspan="9"><div class="noteedit"><label for="noteTxt" style="font:600 12.5px var(--f-body)">Explanation for '+esc(f.rule)+(f.policy?' on policy '+esc(f.policy):'')+'</label><textarea id="noteTxt" rows="3" maxlength="1000" placeholder="Why is this acceptable, or what was done about it? e.g. Checked against the application form: date of birth is correct."></textarea><div class="footbar" style="justify-content:flex-start;margin:0"><button class="btn primary sm" id="noteSave">Save explanation</button>'+(n?'<button class="btn sm" id="noteDel">Remove explanation</button>':'')+'<button class="btn ghost sm" id="noteCancel">Cancel</button></div></div></td>';
-  tr.after(ed); const ta=$('#noteTxt'); ta.value=n?n.note:''; ta.focus();
-  $('#noteSave').onclick=()=>{ if(!ta.value.trim()){ ta.focus(); toast('Write the explanation first.'); return; } setNote([f],ta.value); toast('Explanation saved'); };
+  ed.innerHTML='<td colspan="9"><div class="noteedit"><label for="noteTxt" style="font:600 12.5px var(--f-body)">Explanation for '+esc(f.rule)+(f.policy?' on policy '+esc(f.policy):'')+'</label><textarea id="noteTxt" rows="3" maxlength="1000" placeholder="Why did it happen, and what was done? e.g. Checked against the application form: date of birth is correct."></textarea><label for="noteBy" style="font:600 12.5px var(--f-body);max-width:320px">Your name<input id="noteBy" maxlength="80" autocomplete="name"></label>'+(f.sev==='Error'?'<p class="msg" style="margin:0">An explanation documents an error; it stays open. To close it, correct the source data and run again, or, if you are authorised, accept it as a known exception under your name.</p>':'')+'<div class="footbar" style="justify-content:flex-start;margin:0"><button class="btn '+(f.sev==='Error'?'':'primary ')+'sm" id="noteSave">Save explanation</button>'+(f.sev==='Error'?'<button class="btn primary sm" id="noteAcc">'+(accOf(f)?'Update accepted exception':'Accept as exception')+'</button>':'')+(n?'<button class="btn sm" id="noteDel">'+(accOf(f)?'Withdraw and remove':'Remove explanation')+'</button>':'')+'<button class="btn ghost sm" id="noteCancel">Cancel</button></div></div></td>';
+  tr.after(ed); const ta=$('#noteTxt'), nb=$('#noteBy'); ta.value=n?n.note:''; nb.value=n&&n.by?n.by:myName; ta.focus();
+  const save=acc=>{ if(!ta.value.trim()){ ta.focus(); toast('Write the explanation first.'); return; } if(!nb.value.trim()){ nb.focus(); toast(acc?'An accepted exception needs the name of the person accepting it.':'Add your name.'); return; } rememberName(nb.value.trim()); setNote([f],ta.value,nb.value,acc); toast(acc?'Accepted as an exception by '+nb.value.trim():'Explanation saved'); };
+  $('#noteSave').onclick=()=>save(false); if($('#noteAcc')) $('#noteAcc').onclick=()=>save(true);
   if(n) $('#noteDel').onclick=()=>{ setNote([f],''); toast('Explanation removed'); };
   $('#noteCancel').onclick=()=>ed.remove();
 }
-$('#bulkOpen').onclick=()=>{ const L=filtered().filter(f=>needsReview(f)&&!noteOf(f)); $('#bulkSub').textContent='One explanation for the '+N(L.length)+' exceptions that match your filters and still need review. Use it for a group with one known cause, such as a batch of migrated policies.'; $('#bulkBox').hidden=false; $('#bulkNote').value=''; $('#bulkNote').focus(); };
+$('#bulkOpen').onclick=()=>{ const L=filtered().filter(f=>isOpen(f)); $('#bulkSub').textContent='One explanation for the '+N(L.length)+' open exceptions that match your filters. Use it for a group with one known cause, such as a batch of migrated policies. Explaining closes warnings; errors stay open unless you accept them as exceptions under your name.'; $('#bulkBox').hidden=false; $('#bulkNote').value=''; $('#bulkBy').value=myName; $('#bulkAcc').hidden=!L.some(f=>f.sev==='Error'); $('#bulkNote').focus(); };
 $('#bulkCancel').onclick=()=>{ $('#bulkBox').hidden=true; };
-$('#bulkSave').onclick=()=>{ const t=$('#bulkNote').value.trim(); if(!t){ toast('Write the explanation first.'); return; } const L=filtered().filter(f=>needsReview(f)&&!noteOf(f)); setNote(L,t); $('#bulkBox').hidden=true; toast('Explained '+N(L.length)+' exceptions'); };
+const bulkSave=acc=>{ const t=$('#bulkNote').value.trim(), by=$('#bulkBy').value.trim(); if(!t){ toast('Write the explanation first.'); return; } if(!by){ $('#bulkBy').focus(); toast('Add your name.'); return; } rememberName(by); const L=filtered().filter(f=>isOpen(f)); setNote(L,t,by,acc); $('#bulkBox').hidden=true; toast((acc?'Accepted or explained ':'Explained ')+N(L.length)+' exceptions'); };
+$('#bulkSave').onclick=()=>bulkSave(false); $('#bulkAcc').onclick=()=>bulkSave(true);
 $('#excMore').onclick=()=>{excLimit+=100; renderExc(false);};
 ['#fRule','#fSev','#fFile','#fReview'].forEach(s=>$(s).onchange=()=>{ $('#bulkBox').hidden=true; renderExc(); }); $('#fText').oninput=()=>renderExc();
 
@@ -1751,7 +1799,7 @@ function waterfall(B,compact){
 
 function renderRules(){
   const S=settings(), st=result?Object.fromEntries(result.st.map(x=>[x.r.id,x])):{};
-  $('#rulesBody').innerHTML=RULES.map(r=>{const x=st[r.id]; return '<tr><td class="mono">'+r.id+'</td><td><strong>'+esc(r.name)+'</strong><div class="def">'+esc(ruleDef(r.id,S))+'</div></td><td>'+(r.perField?(()=>{ const v=[...new Set(R06_FIELDS.map(([k])=>r06Sev(S,k)).filter(s=>s!=='Off'))]; return v.length?v.map(s=>'<span class="pill p-'+s+'">'+s+'</span>').join(' '):'<span class="pill p-Skipped">Off</span>'; })():'<span class="pill p-'+r.sev+'">'+r.sev+'</span>')+(/^C/.test(r.id)&&!['C13','C14'].includes(r.id)?'<div class="def">Also run on last period\'s file</div>':'')+'</td><td>'+(x?'<span class="pill p-'+x.state+'">'+(x.state==='Info'?'Explained':x.state)+'</span>'+(x.state!=='Skipped'?' <span class="msg">'+N(x.n)+'</span>':'<div class="def">'+esc(x.why)+'</div>'):'<span class="msg">Not run</span>')+'</td></tr>';}).join('');
+  $('#rulesBody').innerHTML=RULES.map(r=>{const x=st[r.id]; return '<tr><td class="mono">'+r.id+'</td><td><strong>'+esc(r.name)+'</strong><div class="def">'+esc(ruleDef(r.id,S))+'</div></td><td>'+(r.perField||r.id==='C09'?(()=>{ const v=r.id==='C09'?[...new Set([sevOf(S.c09exit,['Error','Warning'],'Error'),sevOf(S.c09inf,['Error','Warning','Off'],'Error'),'Warning'].filter(s=>s!=='Off'))]:[...new Set(R06_FIELDS.map(([k])=>r06Sev(S,k)).filter(s=>s!=='Off'))]; return v.length?v.map(s=>'<span class="pill p-'+s+'">'+s+'</span>').join(' '):'<span class="pill p-Skipped">Off</span>'; })():'<span class="pill p-'+r.sev+'">'+r.sev+'</span>')+(/^C/.test(r.id)&&!['C13','C14'].includes(r.id)?'<div class="def">Also run on last period\'s file</div>':'')+'</td><td>'+(x?'<span class="pill p-'+x.state+'">'+(x.state==='Info'?'Explained':x.state)+'</span>'+(x.state!=='Skipped'?' <span class="msg">'+N(x.n)+'</span>':'<div class="def">'+esc(x.why)+'</div>'):'<span class="msg">Not run</span>')+'</td></tr>';}).join('');
 }
 
 function renderReport(unxN){
@@ -1764,7 +1812,7 @@ function renderReport(unxN){
     Object.entries(R.manifest.files).map(([k,f])=>'<tr><td>'+(k==='current'?'This period':'Last period')+'</td><td>'+esc(f.name)+'</td><td class="num">'+N(f.rows_read)+'</td><td class="mono" style="overflow-wrap:anywhere">'+f.sha256+'</td></tr>').join('')+'</tbody></table></div>'+
     '<h3>Rules applied</h3><div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Definition, with the settings used</th><th>Result</th><th class="num">Rows</th></tr></thead><tbody>'+
     R.st.map(x=>'<tr><td class="mono">'+x.r.id+'</td><td><strong>'+esc(x.r.name)+'.</strong> <span class="def">'+esc(ruleDef(x.r.id,S))+'</span></td><td><span class="pill p-'+x.state+'">'+(x.state==='Info'?'Explained':x.state)+'</span></td><td class="num">'+(x.state==='Skipped'?'—':N(x.n))+'</td></tr>').join('')+'</tbody></table></div>'+
-    '<h3>Reviewer explanations</h3>'+(()=>{ const X=explanations(); return X.length?'<div class="tbl-wrap"><table><thead><tr><th>Rule</th><th>Policy</th><th>Field</th><th>Value</th><th>Explanation</th><th>Date</th></tr></thead><tbody>'+X.map(x=>'<tr><td class="mono">'+x.rule+'</td><td class="mono">'+esc(x.policy||'—')+'</td><td>'+esc(x.field)+'</td><td class="mono">'+esc(x.value===''?'(blank)':x.value)+'</td><td>'+esc(x.explanation)+'</td><td class="mono">'+esc(x.explained_on)+'</td></tr>').join('')+'</tbody></table></div><p><button class="btn ghost sm" id="clrNotes">Remove all '+N(X.length)+' explanations</button></p>':'<p class="msg">None. Use Explain on the Exceptions page to record why an exception is acceptable.</p>'; })()+
+    '<h3>Reviewer explanations</h3>'+(()=>{ const X=explanations(); return X.length?'<div class="tbl-wrap"><table><thead><tr><th>Rule</th><th>Policy</th><th>Field</th><th>Value</th><th>Explanation</th><th>Date</th></tr></thead><tbody>'+X.map(x=>'<tr><td class="mono">'+x.rule+'</td><td class="mono">'+esc(x.policy||'—')+'</td><td>'+esc(x.field)+'</td><td class="mono">'+esc(x.value===''?'(blank)':x.value)+'</td><td>'+esc(x.explanation)+(x.explained_by?' <span class="msg">('+esc(x.explained_by)+')</span>':'')+'<div class="msg">'+esc(x.status)+(x.accepted_by?' by '+esc(x.accepted_by):'')+'</div></td><td class="mono">'+esc(x.explained_on)+'</td></tr>').join('')+'</tbody></table></div><p><button class="btn ghost sm" id="clrNotes">Remove all '+N(X.length)+' explanations</button></p>':'<p class="msg">None. Use Explain on the Exceptions page to record why an exception is acceptable.</p>'; })()+
     (R.portfolio&&R.portfolio.length?'<h3>In force by product</h3>'+portfolioCard(R).replace('<div class="card portcard">','<div>').replace(/<h2>In force by product<\/h2>/,''):'')+
     '<h3>Column mapping</h3><p>'+mapText(true)+'</p>'+
     '<h3>Rule self-tests</h3><p>'+stPass+' of '+selfTests.length+' built-in known-answer tests passed on this computer when the app opened.</p>'+
@@ -1780,7 +1828,7 @@ function renderReport(unxN){
 function mapText(html){ const M=result.manifest, cm=M.column_mapping, pm=M.column_mapping_last_period, w=v=>html?'<span class="mono">'+esc(v)+'</span>':v;
   return FIELDS.map(f=>(html?esc(f.label):f.label)+' = '+(cm[f.k]!=null?w(cm[f.k])+(pm&&pm[f.k]!=null&&pm[f.k]!==cm[f.k]?' (last period: '+w(pm[f.k])+')':''):'not mapped')).join(html?' · ':'   ·   ')+(M.saved_mapping?(html?' · saved mapping "'+esc(M.saved_mapping)+'"':'   ·   saved mapping "'+M.saved_mapping+'"'):''); }
 function toCsv(F){const q=v=>{v=String(v??''); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  return 'rule,severity,file,row,policy_id,field,value_as_in_file,reason,reviewer_explanation,explained_on,result_sha256\n'+F.map(f=>{const n=noteOf(f); return [f.rule,f.sev,f.file==='Prior'?'last_period':'this_period',f.row,f.policy,f.field,f.value,f.msg,n?n.note:'',n?n.at:'',result.rhash].map(q).join(',');}).join('\n')+'\n';}
+  return 'rule,severity,file,row,policy_id,field,value_as_in_file,reason,review_status,reviewer_explanation,explained_by,explained_on,accepted_by,accepted_on,result_sha256\n'+F.map(f=>{const n=noteOf(f), a=accOf(f); return [f.rule,f.sev,f.file==='Prior'?'last_period':'this_period',f.row,f.policy,f.field,f.value,f.msg,statusOf(f),n?n.note:'',n?n.by||'':'',n?n.at:'',a?a.by:'',a?a.at:'',result.rhash].map(q).join(',');}).join('\n')+'\n';}
 async function copy(text,msg){ try{ await navigator.clipboard.writeText(text); toast(msg);}catch(e){ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); toast(msg);}catch(_){toast('Copy is blocked here. Select the text instead.');} ta.remove(); } }
 // ---------- Saving files (artifact viewer capability, or a normal download offline) ----------
 let dlP=null;
@@ -1818,8 +1866,9 @@ function buildPdf(unxN){
       ['Exits recorded in period','R03','-'+N(B.exit[0]),'-'+N(B.exit[1])],['Sum insured changes on continuing policies','R07',N(B.chg[0])+' changed',(B.chg[1]>=0?'+':'-')+N(Math.abs(B.chg[1]))],
       ['Unexplained: new, issued outside the period','R02','+'+N(B.late[0]),'+'+N(B.late[1])],['Unexplained: missing with no exit record','R04','-'+N(B.missing[0]),'-'+N(B.missing[1])],
       ['Unexplained: bad status or exit date','R08','-'+N(B.badexit[0]),'-'+N(B.badexit[1])],['Unexplained: in force now, last period\'s status not in force or an exit','R08','+'+N(B.unkin[0]),'+'+N(B.unkin[1])],
-      ['Unexplained: policy ID on more than one different row ('+N(B.dupin[0]+B.dupout[0]+B.dup0[0])+' policies, net)','R08',(B.dupin[0]-B.dupout[0]>=0?'+':'-')+N(Math.abs(B.dupin[0]-B.dupout[0])),(B.dupin[1]-B.dupout[1]+B.dup0[1]>=0?'+':'-')+N(Math.abs(B.dupin[1]-B.dupout[1]+B.dup0[1]))],['Closing in force','',N(B.close[0]),N(B.close[1])]],
+      ['Unexplained: policy ID on more than one different row ('+N(B.dupin[0]+B.dupout[0]+B.dup0[0])+' policies, net)','R08',(B.dupin[0]-B.dupout[0]>=0?'+':'-')+N(Math.abs(B.dupin[0]-B.dupout[0])),(B.dupin[1]-B.dupout[1]+B.dup0[1]>=0?'+':'-')+N(Math.abs(B.dupin[1]-B.dupout[1]+B.dup0[1]))],['Closing in force','',N(B.close[0]),N(B.close[1])+(B.siBad.close?' *':'')]],
       didParseCell:d=>{ if(d.section==='body'&&(d.row.index===0||d.row.index===10)) d.cell.styles.fontStyle='bold'; if(d.section==='body'&&d.row.index>=5&&d.row.index<=9) d.cell.styles.fillColor=[255,241,243]; }}); }
+  if(R.bridge&&(R.bridge.siBad.open||R.bridge.siBad.close)){ y=doc.lastAutoTable.finalY+10; doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(180,83,9); doc.text(t('* Sum insured is a known subtotal: '+N(R.bridge.siBad.open)+' opening and '+N(R.bridge.siBad.close)+' closing policies have unreadable amounts (C11), left out rather than counted as zero.'),M,y); }
   if(R.portfolio&&R.portfolio.length){ const {P,tot}=portTotals(R), rows=P.length>1?P.concat([tot]):P, hp=R.hasPrior, pr=R.hasPremium, c=(a,b)=>t(fmtChg(pctChg(a,b)));
     head('In force by product'+(hp?' (last period / this period / change)':''));
     doc.autoTable({...base,startY:y,head:[['Product','Policies','Sum insured'].concat(pr?['Annual premium']:[])],
@@ -1837,7 +1886,7 @@ function buildPdf(unxN){
     columnStyles:{0:{font:'courier'},3:{halign:'right'},4:{font:'courier'},6:{font:'courier'}}});
   const X=explanations();
   head('Reviewer explanations ('+N(X.length)+')');
-  if(X.length) doc.autoTable({...base,startY:y,styles:{...base.styles,fontSize:7},head:[['Rule','Policy','Field','Value','Explanation','Date']],body:X.map(x=>[x.rule,t(x.policy||'-'),t(x.field),t(x.value===''?'(blank)':x.value),t(x.explanation),x.explained_on]),columnStyles:{0:{font:'courier'},1:{font:'courier'},4:{cellWidth:200}}});
+  if(X.length) doc.autoTable({...base,startY:y,styles:{...base.styles,fontSize:7},head:[['Rule','Policy','Field','Value','Explanation','Date']],body:X.map(x=>[x.rule,t(x.policy||'-'),t(x.field),t(x.value===''?'(blank)':x.value),t(x.explanation+(x.explained_by?' ('+x.explained_by+')':'')+' ['+x.status+(x.accepted_by?' by '+x.accepted_by:'')+']'),x.explained_on]),columnStyles:{0:{font:'courier'},1:{font:'courier'},4:{cellWidth:200}}});
   else { doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(91,100,118); doc.text('None recorded.',M,y+8); y+=14; doc.lastAutoTable=null; }
   head('Column mapping');
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(30,41,59);
@@ -1858,7 +1907,10 @@ const TKEY='datacheck.mappings.v1';
 function loadT(){ try{ const a=JSON.parse(localStorage.getItem(TKEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
 function storeT(a){ try{ localStorage.setItem(TKEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
 const sigOf=h=>h.map(normH).filter(Boolean).sort().join('|');
-const TSET=[['fmt','#sFmt'],['ageMin','#sAgeMin'],['ageMax','#sAgeMax'],['outlier','#sOut'],['chg','#sChg'],['minGroup','#sMinGrp'],['inforce','#sInforce'],['exits','#sExit'],['other','#sOther'],['zeroPrem','#sZeroPrem'],['r06dob','#sR06dob'],['r06issue','#sR06issue'],['r06gender','#sR06gender'],['r06product','#sR06product'],['genders','#sGender'],['products','#sProd'],['aliases','#sAlias']];
+let TDEF=null;
+const TSET=[['fmt','#sFmt'],['ageMin','#sAgeMin'],['ageMax','#sAgeMax'],['outlier','#sOut'],['chg','#sChg'],['minGroup','#sMinGrp'],['inforce','#sInforce'],['exits','#sExit'],['other','#sOther'],['zeroPrem','#sZeroPrem'],['reqDob','#sReqDob'],['reqPrem','#sReqPrem'],['c09exit','#sC09exit'],['c09inf','#sC09inf'],['r06dob','#sR06dob'],['r06issue','#sR06issue'],['r06gender','#sR06gender'],['r06product','#sR06product'],['genders','#sGender'],['products','#sProd'],['aliases','#sAlias']];
+TDEF=Object.fromEntries(TSET.map(([k,sel])=>[k,$(sel).value]));
+$('#sReset').onclick=()=>{ for(const [k,sel] of TSET) $(sel).value=TDEF[k]; validateRun(); if(typeof renderRules==='function') renderRules(); toast('Recommended settings restored. Dates and control totals were kept.'); };
 // A saved mapping remembers the column name for each field, plus other names the same field has had (alt), e.g. POL_NO and POLICY_NUMBER.
 const tplCols=(tp,k)=>[tp.columns&&tp.columns[k]].concat((tp.alt&&tp.alt[k])||[]).filter(c=>typeof c==='string'&&c!=='');
 function tplFind(tp,H,k){ for(const c of tplCols(tp,k)){ const i=H.indexOf(c); if(i>=0) return i; } return -1; }
@@ -1870,7 +1922,7 @@ function applyTemplate(tp){
   for(const f of FIELDS){ const i=tplFind(tp,h,f.k); map[f.k]=i; if(i>=0){ mapSrc[f.k]='saved'; used.add(i); n++; } else if(tplCols(tp,f.k).length) tplMissing[f.k]=tplCols(tp,f.k)[0]; }
   for(const f of FIELDS){ if(map[f.k]>=0) continue;
     if(!f.req&&!tplMissing[f.k]&&tp.columns&&f.k in tp.columns){ mapSrc[f.k]='saved'; continue; } // saved as "Not in file"
-    const i=auto[f.k]; if(i>=0&&!used.has(i)){ map[f.k]=i; mapSrc[f.k]='name'; used.add(i); } }
+    const i=auto[f.k]; if(i>=0&&!used.has(i)){ map[f.k]=i; mapSrc[f.k]=auto.guess.includes(f.k)?'guess':'name'; used.add(i); } }
   for(const [k,sel] of TSET){ if(tp.settings&&tp.settings[k]!=null) $(sel).value=Array.isArray(tp.settings[k])?tp.settings[k].join(', '):tp.settings[k]; }
   // Mappings saved by v0.3.0 had one status list whose first entry meant in force.
   if(tp.settings&&tp.settings.statuses&&tp.settings.inforce==null){ const l=statusLists({statuses:tp.settings.statuses}); $('#sInforce').value=l.inforce.join(', '); $('#sExit').value=l.exits.join(', '); $('#sOther').value=''; }
