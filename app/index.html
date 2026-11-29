@@ -629,6 +629,10 @@ tr.explained td:last-child{opacity:1}
 .empty{color:var(--muted);padding:28px;text-align:center}
 .emptycard{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:40px 20px;color:var(--muted)}
 /* Saved mappings, progress overlay */
+.mapst{margin-top:5px;display:flex;flex-direction:column;gap:2px} .mapbad{font-size:12px;color:var(--err);font-weight:600} .mapwarn{font-size:12px;color:var(--warn)} .mapnote{font-size:11.5px;color:var(--faint)}
+.mapsum:empty{display:none} .mapline{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:3px 0} .mapline svg{flex:none;margin-top:2px}
+.tplitem.on{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accent-weak)}
+.signcard{border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
 .tplrow{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
 .tplrow label{display:flex;flex-direction:column;gap:6px;font:600 12.5px var(--f-body);flex:1;min-width:220px}
 .tpllist{display:flex;flex-direction:column;gap:8px}
@@ -742,7 +746,7 @@ fieldset{border:none;padding:0;margin:0;min-width:0} legend{font:600 12.5px var(
       <!-- START HERE -->
       <section class="view" data-page="start" hidden>
         <div class="hero">
-          <span class="status" style="--vcol:var(--accent);--vbg:var(--accent-weak)">Free pilot · v0.1</span>
+          <span class="status" style="--vcol:var(--accent);--vbg:var(--accent-weak)" id="heroVer">Free pilot</span>
           <h2>Check this quarter's policy file in minutes, and prove you did.</h2>
           <p>DataCheck runs 22 fixed checks on your policy extract, reconciles it to last quarter's file policy by policy, and gives you a PDF evidence report a reviewer can sign. Same files in, same result out. No AI guessing.</p>
           <div class="footbar" style="justify-content:flex-start"><a class="btn primary" href="#files">Use my own files</a><a class="btn" href="#overview">Explore the sample results</a></div>
@@ -852,11 +856,13 @@ fieldset{border:none;padding:0;margin:0;min-width:0} legend{font:600 12.5px var(
 
       <!-- MAPPING -->
       <section class="view" data-page="mapping" hidden>
-        <p class="lede">Columns are matched by header name only, never by guessing from the content. Check each one. Last period's file must use the same headers.</p>
+        <p class="lede">Columns are matched by header name only, never by guessing from the content. Check each one. If last period's file names a column differently, choose it in the last column.</p>
         <div class="card"><h2>Saved mappings</h2><p class="sub" id="tplSub"></p>
           <div class="tplrow"><label for="tplName">Name this mapping<input id="tplName" placeholder="e.g. Admin system quarterly extract"></label><button class="btn primary" id="tplSave">Save mapping</button></div>
-          <div class="tpllist" id="tplList"></div></div>
-        <div class="tbl-wrap"><table><thead><tr><th>Field</th><th style="min-width:200px">Column in your file</th><th>First values</th></tr></thead><tbody id="mapBody"><tr><td colspan="3" class="empty">Load a file to map its columns.</td></tr></tbody></table></div>
+          <div class="tpllist" id="tplList"></div>
+          <div class="footbar" style="justify-content:flex-start;margin:14px 0 0"><button class="btn" id="tplExport">Download saved mappings</button><button class="btn ghost" id="tplImportBtn">Import mappings from a file</button><input type="file" id="tplImport" class="fileinput" accept=".json,application/json" tabindex="-1"><span class="msg">Share a mapping with colleagues, or move it to another computer. The file holds column names and settings only, never policy data.</span></div></div>
+        <div class="card mapsum" id="mapSum" aria-live="polite"></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Field</th><th style="min-width:200px">Column in this period's file</th><th>First values</th><th style="min-width:200px" id="mapPriHead" hidden>Column in last period's file</th></tr></thead><tbody id="mapBody"><tr><td colspan="4" class="empty">Load a file to map its columns.</td></tr></tbody></table></div>
         <div class="footbar"><span class="msg" id="runMsg2"></span><button class="btn primary" id="runBtn"><svg width="14" height="14"><use href="#i-play"/></svg>Run checks</button></div>
       </section>
 
@@ -919,7 +925,7 @@ function makeSample(){
 
 <script id="engine">
 /* Rule engine: pure functions, no network, no randomness. Same files + settings = same findings. */
-const TOOL_VERSION='0.2.0', RULESET_VERSION='1.1';
+const TOOL_VERSION='0.3.0', RULESET_VERSION='1.1';
 const FIELDS=[
   {k:'policy_id',label:'Policy ID',req:true,syn:['policyid','policynumber','policyno','polno','policy','certificateno','certno']},
   {k:'product',label:'Product or plan',syn:['product','productcode','plan','plancode','planid']},
@@ -1171,12 +1177,13 @@ const SELF_TESTS=[
   {name:'R07 sum insured up 50%',rule:'R07',cur:[tRow('A1',{si:'300000'}),BASE[1],BASE[2]],pri:BASE,expect:{R07:1}},
   {name:'Portfolio by product counts in-force policies once each, last period vs this period',rule:'All',cur:[...BASE,tRow('A1'),tRow('N1',{prod:'WL',si:'50000',prem:'(10)'}),tRow('X1',{status:'Lapsed',term:'2026-08-01'})],pri:BASE,expect:{},
    check:r=>{ const g=Object.fromEntries(r.portfolio.map(p=>[p.product,p])); const ok=g.TERM10.cur[0]===1&&g.TERM10.pri[0]===1&&g.WL.cur[0]===2&&g.WL.cur[1]===150000&&g.WL.pri[1]===100000&&g.UL.cur[1]===250000&&Math.abs(g.WL.cur[2]-440)<1e-9&&r.portfolio.length===3; return ok?null:'portfolio totals wrong: '+JSON.stringify(r.portfolio); }},
+  {name:'Last period\'s file with columns in another order, mapped on its own, reconciles the same way',rule:'R04',cur:[BASE[0],BASE[1]],pri:BASE.map(r=>r.slice().reverse()),priMap:{policy_id:8,product:7,gender:6,dob:5,issue_date:4,status:3,term_date:2,sum_insured:1,premium:0},expect:{R04:1,R08:1,R06:0,R07:0}},
   {name:'R08 exit dated before the period',rule:'R08',cur:[BASE[0],BASE[1],tRow('A3',{prod:'UL',si:'250000',status:'Lapsed',term:'2026-05-01'})],pri:BASE,expect:{R08:1,R03:0}},
 ];
 function runSelfTests(){
   return SELF_TESTS.map(t=>{
     const S=Object.assign({},TEST_S,t.S||{});
-    const run=()=>runChecks(tFile(t.cur),t.pri?{rows:tFile(t.pri).rows,map:TEST_MAP}:null,TEST_MAP,S);
+    const run=()=>runChecks(tFile(t.cur),t.pri?{rows:tFile(t.pri).rows,map:t.priMap||TEST_MAP}:null,TEST_MAP,S);
     const a=run(), b=run();
     const cnt={}; for(const f of a.findings) cnt[f.rule]=(cnt[f.rule]||0)+1;
     const problems=[];
@@ -1193,7 +1200,7 @@ const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const N=n=>Math.round(n).toLocaleString('en-US');
 const files={current:null,prior:null}; let map={}; let result=null;
-$('#ver').textContent='v'+TOOL_VERSION+' · rule set '+RULESET_VERSION;
+$('#ver').textContent='v'+TOOL_VERSION+' · rule set '+RULESET_VERSION; $('#heroVer').textContent='Free pilot · v'+TOOL_VERSION;
 const PAGES={start:['Welcome','Start here'],feedback:['Pilot','Give feedback'],overview:['Results','Overview'],'roll-forward':['Results','Roll-forward'],exceptions:['Results','Exceptions'],report:['Results','Evidence report'],files:['Setup','Files and period'],mapping:['Setup','Column mapping'],rules:['Setup','Rule library']};
 
 function route(){ let v=(location.hash||'').slice(1); if(!PAGES[v]) v='overview';
@@ -1252,27 +1259,75 @@ function sheetSel(slot,id){ const f=files[slot], s=$(id); if(!f||!f.sheets||f.sh
 function afterLoad(){
   $('#metaCur').innerHTML=meta(files.current); $('#metaPri').innerHTML=meta(files.prior); sheetSel('current','#sheetCur'); sheetSel('prior','#sheetPri');
   $('#dropCur').classList.toggle('has',!!files.current); $('#dropPri').classList.toggle('has',!!files.prior);
-  if(files.current){ map=autoMap(files.current.headers); appliedTpl=null; const sig=sigOf(files.current.headers), tp=loadT().find(x=>x.sig===sig); if(tp) applyTemplate(tp); renderMap(); renderTpl(); }
-  validateRun(); chips();
+  // Keep the user's mapping when only last period's file changes; rebuild it when this period's file changes.
+  if(files.current){ const key=files.current.hash+'|'+files.current.sheet; if(key!==mapKey){ mapKey=key; initMap(); } } else mapKey='';
+  const pk=files.prior?files.prior.hash+'|'+files.prior.sheet:''; if(pk!==priKey){ priKey=pk; pmapUser={}; }
+  renderMap(); renderTpl(); validateRun(); chips();
 }
 function chips(){ const S=settings(); $('#periodChip').innerHTML=S.start&&S.val?'Period <strong>'+esc(S.start)+'</strong> to <strong>'+esc(S.val)+'</strong>':'No period set'; }
-function renderMap(){
-  const f=files.current; const opts=['<option value="-1">Not in file</option>'].concat(f.headers.map((h,i)=>'<option value="'+i+'">'+esc(h||'(column '+(i+1)+')')+'</option>')).join('');
-  $('#mapBody').innerHTML=FIELDS.map(fl=>'<tr><td><strong>'+esc(fl.label)+'</strong>'+(fl.req?' <span class="req" title="Required">*</span>':'')+'<div id="mst-'+fl.k+'"></div></td><td><select id="map-'+fl.k+'" aria-label="Column for '+esc(fl.label)+'">'+opts+'</select></td><td><div class="samples" id="smp-'+fl.k+'"></div></td></tr>').join('');
-  for(const fl of FIELDS){ const s=$('#map-'+fl.k); s.value=String(map[fl.k]); s.onchange=()=>{map[fl.k]=+s.value; showSamples(fl.k); validateRun();}; showSamples(fl.k); }
+
+// ---------- Column mapping ----------
+// map: field -> column index in this period's file. Last period's file gets its own mapping (resolvePrior),
+// so a renamed or reordered column does not stop the roll-forward. Matching is by header name only, never by content.
+let mapKey='', priKey='', mapSrc={}, pmapUser={}, tplMissing={}, appliedTpl=null, appliedTplObj=null;
+const SRC={saved:['From saved mapping','ok'],name:['Matched by name','ok'],user:['Chosen by you','ok'],same:['Same column name','ok']};
+function initMap(){ map=autoMap(files.current.headers); mapSrc={}; tplMissing={}; appliedTpl=null; appliedTplObj=null; pmapUser={};
+  for(const f of FIELDS) if(map[f.k]>=0) mapSrc[f.k]='name';
+  const b=bestTemplate(files.current.headers); if(b) applyTemplate(b.tp); }
+function resolvePrior(){
+  if(!files.prior||!files.current) return null;
+  const H=files.current.headers, P=files.prior.headers, auto=autoMap(P), pm={}, src={}, missReq=[], missOpt=[];
+  for(const f of FIELDS){ const k=f.k;
+    if(map[k]<0){ pm[k]=-1; src[k]='unused'; continue; }
+    if(k in pmapUser){ pm[k]=pmapUser[k]===''?-1:P.indexOf(pmapUser[k]); src[k]='user'; }
+    else { const j=P.indexOf(H[map[k]]);
+      if(j>=0){ pm[k]=j; src[k]='same'; }
+      else { const t=appliedTplObj?tplFind(appliedTplObj,P,k):-1;
+        if(t>=0){ pm[k]=t; src[k]='saved'; } else if(auto[k]>=0){ pm[k]=auto[k]; src[k]='name'; } else { pm[k]=-1; src[k]='none'; } } }
+    if(pm[k]<0) (f.req?missReq:missOpt).push(f.label); }
+  return {pm,src,missReq,missOpt};
 }
-function showSamples(k){ const i=map[k]; $('#smp-'+k).textContent=i<0?'':files.current.rows.slice(0,3).map(r=>sval(r.cells[i])).join('  ·  ');
-  $('#mst-'+k).innerHTML=i<0?'<span class="mapno">Not mapped</span>':'<span class="mapok"><svg width="12" height="12"><use href="#i-check"/></svg>Matched</span>'; }
-function priorMap(){ if(!files.prior) return null; const pm={}, miss=[];
-  for(const fl of FIELDS){ const i=map[fl.k]; if(i<0){pm[fl.k]=-1;continue;} const h=files.current.headers[i]; const j=files.prior.headers.indexOf(h); pm[fl.k]=j; if(j<0) miss.push(h);} return {pm,miss}; }
+function dupOf(m,H){ const seen={}; for(const f of FIELDS){ const i=m[f.k]; if(i<0) continue; if(seen[i]) return {col:H[i]||'(column '+(i+1)+')',a:seen[i],b:f.label}; seen[i]=f.label; } return null; }
+function srcTag(s,i){ if(i<0) return ''; const x=SRC[s]; return x?'<span class="mapok"><svg width="12" height="12"><use href="#i-check"/></svg>'+x[0]+'</span>':''; }
+function renderMap(){
+  const f=files.current, p=files.prior;
+  $('#mapPriHead').hidden=!p;
+  if(!f){ $('#mapBody').innerHTML='<tr><td colspan="4" class="empty">Load a file to map its columns.</td></tr>'; $('#mapSum').innerHTML=''; return; }
+  const pr=resolvePrior(), dc=dupOf(map,f.headers), dp=pr?dupOf(pr.pm,p.headers):null;
+  const opts=(H,sel)=>['<option value="-1">Not in file</option>'].concat(H.map((h,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(h||'(column '+(i+1)+')')+'</option>')).join('');
+  const sameCol=(m,k)=>{ const i=m[k]; return i>=0&&FIELDS.some(o=>o.k!==k&&m[o.k]===i); };
+  $('#mapBody').innerHTML=FIELDS.map(fl=>{ const k=fl.k, i=map[k];
+    let st=i<0?(fl.req?'<span class="mapbad">Required: choose a column</span>':(mapSrc[k]==='saved'?'<span class="mapno">Not in file, as saved</span>':'<span class="mapno">Not mapped</span>')):srcTag(mapSrc[k],i);
+    if(sameCol(map,k)) st='<span class="mapbad">Same column as another field</span>';
+    if(tplMissing[k]&&mapSrc[k]!=='user') st+='<div class="mapnote">Saved column "'+esc(tplMissing[k])+'" is not in this file</div>';
+    let pc='';
+    if(pr){ if(i<0) pc='<td><span class="msg">Not used</span></td>';
+      else { const j=pr.pm[k], s=pr.src[k];
+        pc='<td><select id="pmap-'+k+'" aria-label="Column for '+esc(fl.label)+' in last period\'s file">'+opts(p.headers,j)+'</select><div class="mapst">'+
+          (sameCol(pr.pm,k)?'<span class="mapbad">Same column as another field</span>':j<0?(fl.req?'<span class="mapbad">Not found: choose a column</span>':'<span class="mapwarn">Not found: this field is not compared</span>'):srcTag(s,j)+(s!=='same'&&s!=='user'?'<span class="mapnote">Named "'+esc(p.headers[j])+'" last period</span>':''))+'</div></td>'; } }
+    return '<tr><td><strong>'+esc(fl.label)+'</strong>'+(fl.req?' <span class="req" title="Required">*</span>':'')+'</td><td><select id="map-'+k+'" aria-label="Column for '+esc(fl.label)+'">'+opts(f.headers,i)+'</select><div class="mapst">'+st+'</div></td><td><div class="samples" id="smp-'+k+'">'+(i<0?'':esc(f.rows.slice(0,3).map(r=>sval(r.cells[i])).join('  ·  ')))+'</div></td>'+pc+'</tr>'; }).join('');
+  for(const fl of FIELDS){ const s=$('#map-'+fl.k); s.onchange=()=>{ map[fl.k]=+s.value; mapSrc[fl.k]='user'; delete tplMissing[fl.k]; renderMap(); validateRun(); $('#map-'+fl.k).focus(); };
+    const ps=$('#pmap-'+fl.k); if(ps) ps.onchange=()=>{ pmapUser[fl.k]=+ps.value<0?'':p.headers[+ps.value]; renderMap(); validateRun(); $('#pmap-'+fl.k).focus(); }; }
+  // Summary
+  const nMap=FIELDS.filter(x=>map[x.k]>=0).length, req=FIELDS.filter(x=>x.req), reqOk=req.filter(x=>map[x.k]>=0).length;
+  const used=new Set(Object.values(map)), unused=f.headers.map((h,i)=>[h,i]).filter(([h,i])=>h!==''&&!used.has(i)).map(([h])=>h);
+  const renamed=pr?FIELDS.filter(x=>map[x.k]>=0&&pr.pm[x.k]>=0&&p.headers[pr.pm[x.k]]!==f.headers[map[x.k]]):[];
+  const line=(ok,txt)=>'<div class="mapline"><svg width="15" height="15" style="color:var('+(ok?'--ok':'--err')+')"><use href="#'+(ok?'i-check':'i-x')+'"/></svg><span>'+txt+'</span></div>';
+  $('#mapSum').innerHTML=line(reqOk===req.length&&!dc,N(nMap)+' of '+FIELDS.length+' fields mapped. '+(reqOk===req.length?'All '+req.length+' required fields are mapped.':N(req.length-reqOk)+' required '+(req.length-reqOk===1?'field is':'fields are')+' not mapped yet.')+(dc?' "'+esc(dc.col)+'" is used for both '+esc(dc.a)+' and '+esc(dc.b)+'.':''))+
+    (pr?line(!pr.missReq.length&&!dp,'Last period\'s file: '+(pr.missReq.length?'no column found for '+esc(pr.missReq.join(', '))+'.':dp?'"'+esc(dp.col)+'" is used for both '+esc(dp.a)+' and '+esc(dp.b)+'.':renamed.length?N(renamed.length)+' '+(renamed.length===1?'column has a different name':'columns have different names')+' and '+(renamed.length===1?'is':'are')+' matched: '+renamed.map(x=>esc(p.headers[pr.pm[x.k]])+' to '+esc(f.headers[map[x.k]])).join(', ')+'.':'every column has the same name as this period.')+(pr.missOpt.length?' Not compared: '+esc(pr.missOpt.join(', '))+'.':'')):'')+
+    (unused.length?'<p class="msg" style="margin:8px 0 0">Columns not used by any check: '+unused.slice(0,12).map(esc).join(', ')+(unused.length>12?' and '+N(unused.length-12)+' more':'')+'.</p>':'');
+}
 function validateRun(){
   const ok=v=>{$('#runBtn').disabled=!v; $('#runTop').disabled=!v; return v;};
   if(!files.current){setMsg('Load this period\'s file to start.'); return ok(false);}
   const missing=FIELDS.filter(f=>f.req&&map[f.k]<0).map(f=>f.label);
   if(missing.length){ const f=files.current, none=FIELDS.filter(x=>x.req).every(x=>map[x.k]<0);
     setMsg(none&&f.sheets&&f.sheets.length>1?'No policy columns found on sheet "'+f.sheet+'". Pick the sheet that holds the policy rows.':'Map the required fields: '+missing.join(', ')+'.','bad'); return ok(false);}
+  const dc=dupOf(map,files.current.headers); if(dc){ setMsg('"'+dc.col+'" is used for both '+dc.a+' and '+dc.b+'. Pick one column for each field on Column mapping.','bad'); return ok(false); }
   const S=settings(); if(!S.val||!S.start||S.start>S.val){setMsg('Set a period start on or before the valuation date.','bad'); return ok(false);}
-  const pmr=priorMap(); if(pmr&&pmr.miss.length){setMsg('Last period\'s file has no column named: '+pmr.miss.join(', ')+'.','bad'); return ok(false);}
+  const pr=resolvePrior();
+  if(pr&&pr.missReq.length){setMsg('Last period\'s file has no column for: '+pr.missReq.join(', ')+'. Choose it on Column mapping.','bad'); return ok(false);}
+  if(pr){ const dp=dupOf(pr.pm,files.prior.headers); if(dp){ setMsg('In last period\'s file, "'+dp.col+'" is used for both '+dp.a+' and '+dp.b+'.','bad'); return ok(false); } }
   setMsg(files.prior?'Ready: single-file checks and roll-forward.':'Ready: single-file checks. Add last period\'s file for the roll-forward.','good'); return ok(true);
 }
 const list=s=>s.split(',').map(x=>x.trim()).filter(Boolean), numOrNull=v=>v===''?null:Number(v);
@@ -1282,24 +1337,25 @@ function settings(){return {val:$('#sVal').value,start:$('#sStart').value,fmt:$(
 
 async function run(){
   if(!validateRun()) return;
-  const S=settings(), pmr=priorMap(), t0=performance.now();
+  const S=settings(), pmr=resolvePrior(), t0=performance.now(); const hC=files.current.headers, hP=files.prior?files.prior.headers:null, fileMeta=Object.fromEntries(Object.entries(files).filter(([,f])=>f).map(([k,f])=>[k,{name:f.name,bytes:f.size,sha256:f.hash,sheet:f.sheet,rows_read:f.rows.length}])), tplName=appliedTpl;
   const total=files.current.rows.length, big=total>20000;
-  const args={cur:{rows:files.current.rows},pri:files.prior?{rows:files.prior.rows,map:pmr.pm}:null,map,S};
+  const args={cur:{rows:files.current.rows},pri:files.prior?{rows:files.prior.rows,map:pmr.pm}:null,map:{...map},S};
   const onP=p=>busy('Checking '+N(total)+' rows',p,p<0.75?'Single-file checks: row '+N(Math.round(p/0.75*total))+' of '+N(total):'Reconciling with last period');
   if(big){ busy('Checking '+N(total)+' rows',0.01,'Starting'); await tick(); }
   let res;
   try{ res=await runInWorker(args,big?onP:()=>{}); }
-  catch(e){ if(big){ busy('Checking '+N(total)+' rows',null,'Running in this tab'); await tick(); } res=runChecks(args.cur,args.pri,map,S); }
+  catch(e){ if(big){ busy('Checking '+N(total)+' rows',null,'Running in this tab'); await tick(); } res=runChecks(args.cur,args.pri,args.map,S); }
   if(big) busy(false);
   const ms=Math.round(performance.now()-t0);
   const canon=JSON.stringify({ruleset:RULESET_VERSION,findings:res.findings.map(f=>[f.rule,f.file,f.row,f.policy,f.field,f.value,f.msg])});
   const rhash=await sha256(new TextEncoder().encode(canon));
   const manifest={tool:'Actuarial DataCheck',tool_version:TOOL_VERSION,ruleset_version:RULESET_VERSION,run_at:new Date().toISOString(),
-    files:Object.fromEntries(Object.entries(files).filter(([,f])=>f).map(([k,f])=>[k,{name:f.name,bytes:f.size,sha256:f.hash,sheet:f.sheet,rows_read:f.rows.length}])),
-    settings:S,column_mapping:Object.fromEntries(FIELDS.map(f=>[f.k,map[f.k]>=0?files.current.headers[map[f.k]]:null])),
+    files:fileMeta,
+    settings:S,column_mapping:Object.fromEntries(FIELDS.map(f=>[f.k,args.map[f.k]>=0?hC[args.map[f.k]]:null])),
+    ...(pmr?{column_mapping_last_period:Object.fromEntries(FIELDS.map(f=>[f.k,pmr.pm[f.k]>=0?hP[pmr.pm[f.k]]:null]))}:{}),saved_mapping:tplName,
     findings_count:res.findings.length,result_sha256:rhash,self_tests_passed:stPass+'/'+selfTests.length};
   result={...res,S,manifest,rhash,ms,hasPrior:!!files.prior};
-  result.st=RULES.map(r=>({r,...ruleStatus(r,result.findings,map,S,result.hasPrior)}));
+  result.st=RULES.map(r=>({r,...ruleStatus(r,result.findings,args.map,S,result.hasPrior)}));
   render();
 }
 function clearResults(){
@@ -1407,6 +1463,130 @@ function portfolioCard(R){
     '<div class="tbl-wrap" style="box-shadow:none"><table class="port"><thead><tr><th>Product</th>'+g('Policies')+g('Sum insured')+(prem?g('Annual premium'):'')+'</tr>'+sub+'</thead><tbody>'+P.map(p=>line(p)).join('')+(P.length>1?line(tot,'tot'):'')+'</tbody></table></div></div>';
 }
 
+// ---------- Sign-off (kept in this browser; never changes the findings fingerprint) ----------
+const SKEY='datacheck.signoff.v1', DECISIONS=['Approved','Approved with noted exceptions','Not approved: changes needed'];
+let so={}; try{ so=JSON.parse(localStorage.getItem(SKEY)||'{}')||{}; }catch(e){ so={}; } if(!so.runs||typeof so.runs!=='object') so.runs={};
+function storeSO(){ const ks=Object.keys(so.runs); if(ks.length>60) ks.sort((a,b)=>(so.runs[a].at||'').localeCompare(so.runs[b].at||'')).slice(0,ks.length-60).forEach(k=>delete so.runs[k]);
+  try{ localStorage.setItem(SKEY,JSON.stringify(so)); }catch(e){} }
+const todayISO=()=>ymdLocal(new Date());
+function signoff(){ const r=(result&&so.runs[result.rhash])||{};
+  return {block:so.block||'',prepared_by:so.preparer||'',reviewed_by:so.reviewer||'',reviewer_role:so.role||'',date:r.date||todayISO(),decision:DECISIONS.includes(r.decision)?r.decision:'',notes:r.notes||''}; }
+function openCounts(){ const R=result,B=R.bridge, sev=s=>R.findings.filter(f=>f.sev===s).length, open=R.findings.filter(f=>needsReview(f)&&!noteOf(f));
+  const oE=open.filter(f=>f.sev==='Error').length, oU=B?open.filter(f=>f.rule==='R08').length:0;
+  return {E:sev('Error'),W:sev('Warning'),oE,oW:open.filter(f=>f.sev==='Warning').length,unx:B?B.late[0]+B.missing[0]+B.badexit[0]:0,oU,nExpl:R.findings.filter(f=>noteOf(f)).length,ready:oE===0&&oU===0}; }
+function signoffCard(){ const s=signoff();
+  return '<div class="card signcard"><div class="footbar" style="align-items:flex-start;margin:0 0 14px"><div><h2>Sign-off</h2><p class="sub" style="margin:0">Record who prepared and reviewed this run, then download a one-page summary to sign. Saved in this browser only. It never changes the findings fingerprint.</p></div></div>'+
+    '<div class="form">'+
+    '<label for="soBlock"><span>Block or portfolio <small style="display:inline">· optional</small></span><input id="soBlock" maxlength="80" placeholder="e.g. Term life, individual"></label>'+
+    '<label for="soPrep">Prepared by<input id="soPrep" maxlength="80" autocomplete="name"></label>'+
+    '<label for="soRev">Reviewed by<input id="soRev" maxlength="80"></label>'+
+    '<label for="soRole"><span>Reviewer role <small style="display:inline">· optional</small></span><input id="soRole" maxlength="80" placeholder="e.g. Valuation actuary"></label>'+
+    '<label for="soDate">Sign-off date<input type="date" id="soDate"></label>'+
+    '<label for="soDec">Decision<select id="soDec"><option value="">Not decided yet</option>'+DECISIONS.map(d=>'<option>'+esc(d)+'</option>').join('')+'</select></label>'+
+    '<label for="soNotes" class="wide"><span>Reviewer notes <small style="display:inline">· printed on the sign-off page, up to 600 characters</small></span><textarea id="soNotes" rows="3" maxlength="600" placeholder="e.g. 12 migrated policies have known date issues, agreed with the admin team. To be fixed before Q4."></textarea></label>'+
+    '</div><div class="footbar" style="justify-content:flex-start;margin:16px 0 0"><button class="btn primary" id="dlSign"><svg width="14" height="14"><use href="#i-doc"/></svg>Download sign-off page (PDF)</button><span class="msg" id="soMsg"></span></div></div>'; }
+function wireSignoff(){ const s=signoff(), F={soBlock:'block',soPrep:'prepared_by',soRev:'reviewed_by',soRole:'reviewer_role',soDate:'date',soDec:'decision',soNotes:'notes'};
+  for(const [id,k] of Object.entries(F)) $('#'+id).value=s[k];
+  const save=()=>{ so.block=$('#soBlock').value.trim(); so.preparer=$('#soPrep').value.trim(); so.reviewer=$('#soRev').value.trim(); so.role=$('#soRole').value.trim();
+    so.runs[result.rhash]={date:$('#soDate').value,decision:$('#soDec').value,notes:$('#soNotes').value.trim().slice(0,600),at:new Date().toISOString()}; storeSO(); soWarn(); };
+  for(const id of Object.keys(F)) $('#'+id).addEventListener('input',save);
+  soWarn();
+  $('#dlSign').onclick=()=>{ if(!window.jspdf||!window.jspdf.jsPDF){ toast('The PDF maker did not load. Connect once and reload.'); return; } let blob; try{ blob=buildSignoffPdf(); }catch(e){ toast('Could not build the PDF: '+e.message); return; } saveFile('datacheck_signoff_'+stamp()+'.pdf',blob); };
+}
+function soWarn(){ const s=signoff(), c=openCounts(), m=$('#soMsg'); if(!m) return; let t='', cls='';
+  if(s.decision.startsWith('Approved')&&!c.ready){ t=[c.oE?pl(c.oE,'error')+' still '+(c.oE===1?'needs':'need')+' review':'',c.oU&&!c.oE?pl(c.oU,'unexplained movement'):''].filter(Boolean).join(', ')+'. The page will show '+(c.oE+c.oU===1?'it':'them')+' as open.'; cls='bad'; }
+  else if(!s.reviewed_by) t='Leave names blank to fill them in by hand on paper.';
+  else t='One A4 page: outcome, roll-forward, exceptions by rule, explanations, decision and signatures.';
+  m.textContent=t; m.className='msg'+(cls?' '+cls:''); }
+function noteGroups(){ const g=new Map(); for(const x of explanations()){ let e=g.get(x.explanation); if(!e){ e={note:x.explanation,n:0,rules:new Set(),date:x.explained_on}; g.set(x.explanation,e); } e.n++; e.rules.add(x.rule); if(x.explained_on>e.date) e.date=x.explained_on; }
+  return [...g.values()].sort((a,b)=>b.n-a.n||a.note.localeCompare(b.note)); }
+function ruleRows(){ const m=new Map(); for(const f of result.findings){ if(!needsReview(f)) continue; let e=m.get(f.rule); if(!e){ const r=RULES.find(x=>x.id===f.rule)||{name:f.rule,sev:f.sev}; e={id:f.rule,name:r.name,sev:r.sev,n:0,x:0}; m.set(f.rule,e); } e.n++; if(noteOf(f)) e.x++; }
+  return [...m.values()].sort((a,b)=>(a.sev===b.sev?0:a.sev==='Error'?-1:1)||(b.n-b.x)-(a.n-a.x)||b.n-a.n||a.id.localeCompare(b.id)); }
+
+// One A4 page. Everything is drawn with fixed row heights so the page never overflows: long lists are cut and the rest is pointed to the full report.
+function drawSignoff(doc){
+  const R=result,S=R.S,B=R.bridge,t=pdfText,s=signoff(),c=openCounts();
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40,CW=W-2*M,BOT=H-38;
+  const font=(sz,w,f)=>{doc.setFont(f||'helvetica',w||'normal'); doc.setFontSize(sz);}, col=a=>doc.setTextColor(a[0],a[1],a[2]);
+  const INK=[15,23,42],MUT=[91,100,118],FAINT=[148,160,180],LINE=[226,231,238],OK=[4,120,87],OKBG=[233,248,241],ERR=[190,18,60],ERRBG=[255,241,243],WARN=[180,83,9],WARNBG=[255,247,232];
+  const fit=(txt,w)=>{ const l=doc.splitTextToSize(t(txt),w); return l.length>1?l[0].replace(/\s+\S*$/,'')+'...':l[0]||''; };
+  for(let i=0;i<48;i++){ const a=i/47; doc.setFillColor(Math.round(16-2*a),Math.round(185-20*a),Math.round(129+104*a)); doc.rect(i*W/48,0,W/48+0.6,6,'F'); }
+  let y=44; font(18,'bold'); col(INK); doc.text('Data check sign-off',M,y);
+  font(8.5); col(MUT); doc.text(t('Actuarial DataCheck v'+TOOL_VERSION+'  ·  rule set '+RULESET_VERSION),W-M,y,{align:'right'});
+  if(s.block){ y+=17; font(10.5,'bold'); col(INK); doc.text(fit(s.block,CW),M,y); y-=3; }
+  y+=17; font(s.block?9.5:10.5,s.block?'normal':'bold'); col(INK); doc.text(t('Valuation date '+S.val+'  ·  period '+S.start+' to '+S.val),M,y);
+  y+=13; font(8); col(MUT); doc.text(t('Checks run '+R.manifest.run_at.replace('T',' ').slice(0,16)+' UTC  ·  '+N(R.rows)+' rows in this period\'s file  ·  '+stPass+' of '+selfTests.length+' rule self-tests passed'),M,y);
+  // Status banner
+  y+=12; const rd=c.ready; doc.setFillColor(...(rd?OKBG:ERRBG)); doc.roundedRect(M,y,CW,36,6,6,'F'); doc.setFillColor(...(rd?OK:ERR)); doc.roundedRect(M,y,4,36,2,2,'F');
+  font(12,'bold'); col(rd?OK:ERR); doc.text(rd?'Ready for sign-off':'Not ready for sign-off',M+14,y+15);
+  font(8.5); col(INK); doc.text(fit(rd?(c.E?'Every error has a reviewer explanation ('+pl(c.nExpl,'explanation')+'). ':'No errors. ')+(B?'Every movement since last period is explained.':'Roll-forward not run: no last-period file.')+(c.oW?' '+pl(c.oW,'warning')+' not yet explained.':''):
+    [c.oE?pl(c.oE,'error')+' still '+(c.oE===1?'needs':'need')+' review':'',c.oU?'including '+pl(c.oU,'unexplained movement'):''].filter(Boolean).join(', ')+'.'+(c.nExpl?' '+pl(c.nExpl,'exception')+' already explained.':''),CW-28),M+14,y+28);
+  // KPI tiles
+  y+=48; const tiles=[['Rows checked',N(R.rows),R.manifest.files.prior?'Last period '+N(R.manifest.files.prior.rows_read):'No last-period file',INK],
+    ['Errors open',N(c.oE),'of '+N(c.E)+(c.E?', '+N(c.E-c.oE)+' explained':''),c.oE?ERR:OK],
+    ['Warnings open',N(c.oW),'of '+N(c.W)+(c.W?', '+N(c.W-c.oW)+' explained':''),c.oW?WARN:OK],
+    ['Unexplained movements',B?N(c.oU):'n/a',B?(c.unx?'of '+N(c.unx)+', '+N(c.unx-c.oU)+' explained':'Roll-forward balances'):'Add last period\'s file',B?(c.oU?ERR:OK):MUT]];
+  const tw=(CW-3*8)/4; tiles.forEach(([k,v,d,cc],i)=>{ const x=M+i*(tw+8); doc.setDrawColor(...LINE); doc.setLineWidth(.6); doc.roundedRect(x,y,tw,50,5,5,'S');
+    font(7.5,'bold'); col(MUT); doc.text(k.toUpperCase(),x+9,y+13); font(16,'bold'); col(cc); doc.text(v,x+9,y+31); font(7.5); col(MUT); doc.text(fit(d,tw-16),x+9,y+43); });
+  y+=50;
+  const head=txt=>{ y+=19; font(10.5,'bold'); col(INK); doc.text(t(txt),M,y); y+=5; };
+  // Roll-forward
+  head('Roll-forward of policies in force');
+  font(8.5); col(INK);
+  if(B){ const uin=B.late[0], uout=B.missing[0]+B.badexit[0];
+    const ln=t('Opening '+N(B.open[0])+'  +  new business '+N(B.nb[0])+'  +  reinstated '+N(B.rein[0])+'  -  exits '+N(B.exit[0])+(uin||uout?'  +  unexplained in '+N(uin)+'  -  unexplained out '+N(uout):'')+'  =  closing '+N(B.close[0]));
+    doc.text(ln,M,y+9); font(7.5); col(MUT); doc.text(t('Sum insured: opening '+N(B.open[1])+', closing '+N(B.close[1])+'. '+(c.unx?pl(c.unx,'policy')+' moved without an explanation (R02, R04, R08).':'Every policy movement is explained.')),M,y+20); y+=22; }
+  else { doc.text('Not run. Load last period\'s file to reconcile the movement policy by policy.',M,y+9); y+=11; }
+  // Files
+  head('Files checked');
+  font(7.5); for(const [k,f] of Object.entries(R.manifest.files)){ col(INK); font(7.5,'bold'); doc.text(k==='current'?'This period':'Last period',M,y+9); font(7.5); doc.text(fit(f.name+(f.sheet&&f.sheet!=='CSV'?' (sheet '+f.sheet+')':'')+'  ·  '+N(f.rows_read)+' rows',250),M+62,y+9); font(7,'normal','courier'); col(MUT); doc.text('SHA-256 '+f.sha256.slice(0,32)+'...',M+320,y+9); y+=11; }
+  // Space left for the two tables, keeping room for the decision, signatures and fingerprint at the bottom.
+  font(8.5); let notesLines=s.notes?doc.splitTextToSize(t(s.notes),CW-20):[]; if(notesLines.length>6){ notesLines=notesLines.slice(0,6); notesLines[5]=notesLines[5].replace(/\s+\S*$/,'')+' ...'; }
+  const footH=26+(notesLines.length?notesLines.length*10.5+4:0)+18+74+24;
+  const RH=13.2, avail=BOT-footH-y-30;
+  const rr=ruleRows(), ng=noteGroups();
+  const base={theme:'plain',styles:{font:'helvetica',fontSize:7.5,cellPadding:{top:2.6,bottom:2.6,left:4,right:4},textColor:INK,lineColor:LINE,lineWidth:{bottom:.5},overflow:'ellipsize',minCellHeight:RH},headStyles:{fontStyle:'bold',textColor:MUT,fillColor:[241,245,249],fontSize:7},margin:{left:M,right:M},pageBreak:'avoid',rowPageBreak:'avoid'};
+  let nr=Math.min(rr.length,Math.max(3,Math.floor((ng.length?avail*0.55:avail-18)/RH)-1)); if(rr.length-nr===1) nr=Math.max(1,nr-1);
+  head('Exceptions by rule'+(rr.length?'':''));
+  if(rr.length){ const body=rr.slice(0,nr).map(r=>[r.id,t(r.name),r.sev,N(r.n),N(r.x),N(r.n-r.x)]);
+    if(rr.length>nr){ const rest=rr.slice(nr); body.push(['',t('+ '+pl(rest.length,'more rule')+' (see the full evidence report)'),'',N(rest.reduce((a,r)=>a+r.n,0)),N(rest.reduce((a,r)=>a+r.x,0)),N(rest.reduce((a,r)=>a+r.n-r.x,0))]); }
+    doc.autoTable({...base,startY:y+3,head:[['Rule','Check','Severity','Flagged','Explained','Open']],body,
+      columnStyles:{0:{font:'courier',cellWidth:34},2:{cellWidth:52},3:{halign:'right',cellWidth:50},4:{halign:'right',cellWidth:52},5:{halign:'right',cellWidth:44,fontStyle:'bold'}},
+      didParseCell:d=>{ if(d.section==='head'&&d.column.index>=3) d.cell.styles.halign='right'; if(d.section!=='body') return; const r=rr[d.row.index];
+        if(d.column.index===2&&r) d.cell.styles.textColor=r.sev==='Error'?ERR:WARN; if(d.column.index===5&&r) d.cell.styles.textColor=r.n-r.x?(r.sev==='Error'?ERR:WARN):OK; if(!r) d.cell.styles.textColor=MUT; }});
+    y=doc.lastAutoTable.finalY; }
+  else { font(8.5); col(MUT); doc.text('No errors or warnings were flagged.',M,y+9); y+=11; }
+  // Reviewer explanations, grouped by their text
+  head('Reviewer explanations');
+  if(ng.length){ const room=Math.max(1,Math.floor((BOT-footH-y-8)/RH)-1); let k=Math.min(ng.length,room); if(ng.length>k&&k>1) k--;
+    const body=ng.slice(0,k).map(g=>[t(g.note),[...g.rules].join(', '),N(g.n),g.date]); if(ng.length>k){ const rest=ng.slice(k); body.push([t('+ '+pl(rest.length,'more explanation')+' covering '+pl(rest.reduce((a,g)=>a+g.n,0),'exception')+' (see the full evidence report)'),'',N(rest.reduce((a,g)=>a+g.n,0)),'']); }
+    doc.autoTable({...base,startY:y+3,head:[['Explanation','Rules','Exceptions','Date']],body,columnStyles:{1:{font:'courier',cellWidth:80},2:{halign:'right',cellWidth:56},3:{cellWidth:56}},
+      didParseCell:d=>{ if(d.section==='head'&&d.column.index===2) d.cell.styles.halign='right'; if(d.section==='body'&&d.row.index>=k) d.cell.styles.textColor=MUT; }});
+    y=doc.lastAutoTable.finalY; }
+  else { font(8.5); col(MUT); doc.text(c.E+c.W?'None recorded. Explain acceptable exceptions on the Exceptions page.':'None needed.',M,y+9); y+=11; }
+  // Decision, pinned to the bottom block
+  y=Math.max(y+16,BOT-footH);
+  const dec=s.decision, dc=!dec?MUT:dec==='Approved'?OK:dec.startsWith('Approved')?WARN:ERR, dbg=!dec?[248,250,252]:dec==='Approved'?OKBG:dec.startsWith('Approved')?WARNBG:ERRBG;
+  const bh=26+(notesLines.length?notesLines.length*10.5+4:0); doc.setFillColor(...dbg); doc.roundedRect(M,y,CW,bh,6,6,'F');
+  font(7.5,'bold'); col(MUT); doc.text('DECISION',M+10,y+16); font(11,'bold'); col(dc); doc.text(t(dec||'Not recorded'),M+62,y+16.5);
+  if(dec.startsWith('Approved')&&!c.ready){ font(7.5,'bold'); col(ERR); doc.text(t('Approved with '+pl(c.oE,'open error')),W-M-10,y+16,{align:'right'}); }
+  if(notesLines.length){ font(8.5); col(INK); doc.text(notesLines,M+10,y+30); }
+  y+=bh+18;
+  // Signatures
+  const sw=(CW-24)/2; [['Prepared by',s.prepared_by,''],['Reviewed by',s.reviewed_by,s.reviewer_role]].forEach(([k,nm,role],i)=>{ const x=M+i*(sw+24);
+    font(7.5,'bold'); col(MUT); doc.text(k.toUpperCase(),x,y); font(10,'bold'); col(INK); doc.text(fit(nm||' ',sw),x,y+14); font(8); col(MUT); if(role) doc.text(fit(role,sw),x,y+25);
+    doc.setDrawColor(...FAINT); doc.setLineWidth(.6); doc.line(x,y+50,x+sw*0.62,y+50); doc.line(x+sw*0.68,y+50,x+sw,y+50);
+    font(7); col(FAINT); doc.text('Signature',x,y+59); doc.text('Date'+(i===1&&s.date?'   '+s.date:''),x+sw*0.68,y+59); });
+  y+=62+12;
+  // Fingerprint
+  doc.setDrawColor(...LINE); doc.setLineWidth(.5); doc.line(M,y,W-M,y);
+  font(7,'bold'); col(MUT); doc.text('FINDINGS FINGERPRINT (SHA-256)',M,y+11); font(7,'normal','courier'); col(INK); doc.text(R.rhash,M+128,y+11);
+  font(7); col(MUT); doc.text('The same files, settings and rule set always give this fingerprint. Sign-off details and explanations are kept separately and do not change it.',M,y+21);
+}
+function buildSignoffPdf(){ const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'pt',format:'a4'}); drawSignoff(doc);
+  doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(148,160,180); doc.text(pdfText('Actuarial DataCheck  ·  sign-off page  ·  result '+result.rhash.slice(0,16)),40,doc.internal.pageSize.getHeight()-18);
+  return doc.output('blob'); }
+
 // ---------- Excel workbook export ----------
 function buildXlsx(unxN){
   const R=result,S=R.S,B=R.bridge, wb=XLSX.utils.book_new();
@@ -1415,7 +1595,7 @@ function buildXlsx(unxN){
   const sum=[['Data check evidence summary'],[],['Tool','Actuarial DataCheck v'+TOOL_VERSION],['Rule set',RULESET_VERSION],['Run at',R.manifest.run_at],['Valuation date',S.val],['Period start',S.start],[],
     ...Object.entries(R.manifest.files).map(([k,f])=>[(k==='current'?'This period':'Last period')+' file',f.name+' ('+f.rows_read+' rows)']),
     ...Object.entries(R.manifest.files).map(([k,f])=>[(k==='current'?'This period':'Last period')+' SHA-256',f.sha256]),[],
-    ['Errors',E],['Warnings',W],['Explained by a reviewer',ex.length],['Roll-forward',B?(unxN?'Does not balance ('+unxN+' unexplained)':'Balances'):'Not run'],[],['Findings fingerprint (SHA-256)',R.rhash],['Self-tests passed',stPass+' of '+selfTests.length]];
+    ['Errors',E],['Warnings',W],['Explained by a reviewer',ex.length],['Roll-forward',B?(unxN?'Does not balance ('+unxN+' unexplained)':'Balances'):'Not run'],[],['Findings fingerprint (SHA-256)',R.rhash],['Self-tests passed',stPass+' of '+selfTests.length],[],...(so=>[['Sign-off decision',so.decision||'Not recorded'],['Prepared by',so.prepared_by],['Reviewed by',so.reviewed_by+(so.reviewer_role?' ('+so.reviewer_role+')':'')],['Sign-off date',so.date],['Reviewer notes',so.notes]])(signoff())];
   sheet('Summary',sum,[32,90]);
   sheet('Exceptions',[['Rule','Severity','File','Row','Policy','Field','Value as in file','Why it was flagged','Reviewer explanation','Explained on']].concat(
     R.findings.map(f=>{const n=noteOf(f); return [f.rule,f.sev,f.file==='Prior'?'Last period':'This period',f.row||'',f.policy||'',f.field,f.value,f.msg,n?n.note:'',n?n.at:''];})),[7,10,12,8,14,18,20,60,50,12],1);
@@ -1483,7 +1663,7 @@ function renderRules(){
 
 function renderReport(unxN){
   const R=result, S=R.S, framed=window.self!==window.top;
-  let h='<div class="card"><h2>Export the evidence pack</h2><p class="sub">The PDF report is what a reviewer signs off. The CSV lists every exception, and the manifest lets anyone rerun and match this result.</p><div class="footbar" style="justify-content:flex-start"><button class="btn primary" id="dlPdf"><svg width="14" height="14"><use href="#i-doc"/></svg>Download PDF report</button><button class="btn" id="dlXlsx">Download Excel workbook</button><button class="btn" id="dlCsv">Download exceptions (CSV)</button><button class="btn" id="dlMan">Download run manifest (JSON)</button><button class="btn ghost" id="cpCsv">Copy CSV</button></div></div>';
+  let h=signoffCard()+'<div class="card"><h2>Export the evidence pack</h2><p class="sub">The full report starts with the sign-off page and then lists every rule, exception and explanation. The CSV lists every exception, and the manifest lets anyone rerun and match this result.</p><div class="footbar" style="justify-content:flex-start"><button class="btn" id="dlPdf"><svg width="14" height="14"><use href="#i-doc"/></svg>Download full report (PDF)</button><button class="btn" id="dlXlsx">Download Excel workbook</button><button class="btn" id="dlCsv">Download exceptions (CSV)</button><button class="btn" id="dlMan">Download run manifest (JSON)</button><button class="btn ghost" id="cpCsv">Copy CSV</button></div></div>';
   h+='<div class="card doc" id="reportBody"><h2 style="font-size:20px">Data check evidence report</h2>'+
     '<p class="sub">Run '+esc(R.manifest.run_at)+' · Actuarial DataCheck v'+TOOL_VERSION+' · rule set '+RULESET_VERSION+' · valuation date '+esc(S.val)+' · period start '+esc(S.start)+'</p>'+
     '<p><strong>Outcome:</strong> '+pl(R.findings.filter(f=>f.sev==='Error').length,'error')+', '+pl(R.findings.filter(f=>f.sev==='Warning').length,'warning')+(R.bridge?', roll-forward '+(unxN?'does not balance ('+N(unxN)+' unexplained '+(unxN===1?'policy':'policies')+')':'balances'):', roll-forward not run')+'.'+(explanations().length?' '+pl(explanations().length,'exception')+' explained by a reviewer (listed below).':'')+'</p>'+
@@ -1493,17 +1673,19 @@ function renderReport(unxN){
     R.st.map(x=>'<tr><td class="mono">'+x.r.id+'</td><td><strong>'+esc(x.r.name)+'.</strong> <span class="def">'+esc(ruleDef(x.r.id,S))+'</span></td><td><span class="pill p-'+x.state+'">'+(x.state==='Info'?'Explained':x.state)+'</span></td><td class="num">'+(x.state==='Skipped'?'—':N(x.n))+'</td></tr>').join('')+'</tbody></table></div>'+
     '<h3>Reviewer explanations</h3>'+(()=>{ const X=explanations(); return X.length?'<div class="tbl-wrap"><table><thead><tr><th>Rule</th><th>Policy</th><th>Field</th><th>Value</th><th>Explanation</th><th>Date</th></tr></thead><tbody>'+X.map(x=>'<tr><td class="mono">'+x.rule+'</td><td class="mono">'+esc(x.policy||'—')+'</td><td>'+esc(x.field)+'</td><td class="mono">'+esc(x.value===''?'(blank)':x.value)+'</td><td>'+esc(x.explanation)+'</td><td class="mono">'+esc(x.explained_on)+'</td></tr>').join('')+'</tbody></table></div><p><button class="btn ghost sm" id="clrNotes">Remove all '+N(X.length)+' explanations</button></p>':'<p class="msg">None. Use Explain on the Exceptions page to record why an exception is acceptable.</p>'; })()+
     (R.portfolio&&R.portfolio.length?'<h3>In force by product</h3>'+portfolioCard(R).replace('<div class="card portcard">','<div>').replace(/<h2>In force by product<\/h2>/,''):'')+
-    '<h3>Column mapping</h3><p>'+FIELDS.map(f=>esc(f.label)+' = '+(map[f.k]>=0?'<span class="mono">'+esc(files.current.headers[map[f.k]])+'</span>':'not mapped')).join(' · ')+'</p>'+
+    '<h3>Column mapping</h3><p>'+mapText(true)+'</p>'+
     '<h3>Rule self-tests</h3><p>'+stPass+' of '+selfTests.length+' built-in known-answer tests passed on this computer when the app opened.</p>'+
     '<h3>Reproduce this result</h3><p>Run the same files with the same settings and rule set. The findings fingerprint must match. Reviewer explanations are recorded separately and do not change it.</p><div class="hashline">'+R.rhash+'</div></div>';
-  $('#paneReport').innerHTML=h;
+  $('#paneReport').innerHTML=h; wireSignoff();
   $('#cpCsv').onclick=()=>copy(toCsv(R.findings),'Exceptions CSV copied');
   $('#dlCsv').onclick=()=>saveFile('datacheck_exceptions_'+stamp()+'.csv',toCsv(R.findings));
-  $('#dlMan').onclick=()=>saveFile('datacheck_manifest_'+stamp()+'.json',JSON.stringify({...R.manifest,reviewer_explanations:explanations()},null,2));
+  $('#dlMan').onclick=()=>saveFile('datacheck_manifest_'+stamp()+'.json',JSON.stringify({...R.manifest,reviewer_explanations:explanations(),sign_off:signoff()},null,2));
   if($('#clrNotes')) $('#clrNotes').onclick=()=>{ const b=$('#clrNotes'); if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Click again to remove them all'; return; } setNote(R.findings.filter(f=>noteOf(f)),''); toast('Explanations removed'); };
   $('#dlXlsx').onclick=()=>{ if(typeof XLSX==='undefined'||!XLSX.write){ toast('The spreadsheet maker did not load. Connect once and reload.'); return; } let blob; try{ blob=buildXlsx(unxN); }catch(e){ toast('Could not build the workbook: '+e.message); return; } saveFile('datacheck_results_'+stamp()+'.xlsx',blob); };
   $('#dlPdf').onclick=()=>{ if(!window.jspdf||!window.jspdf.jsPDF){ toast('The PDF maker did not load. Connect once and reload.'); return; } let blob; try{ blob=buildPdf(unxN); }catch(e){ toast('Could not build the PDF: '+e.message); return; } saveFile('datacheck_report_'+stamp()+'.pdf',blob); };
 }
+function mapText(html){ const M=result.manifest, cm=M.column_mapping, pm=M.column_mapping_last_period, w=v=>html?'<span class="mono">'+esc(v)+'</span>':v;
+  return FIELDS.map(f=>(html?esc(f.label):f.label)+' = '+(cm[f.k]!=null?w(cm[f.k])+(pm&&pm[f.k]!=null&&pm[f.k]!==cm[f.k]?' (last period: '+w(pm[f.k])+')':''):'not mapped')).join(html?' · ':'   ·   ')+(M.saved_mapping?(html?' · saved mapping "'+esc(M.saved_mapping)+'"':'   ·   saved mapping "'+M.saved_mapping+'"'):''); }
 function toCsv(F){const q=v=>{v=String(v??''); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
   return 'rule,severity,file,row,policy_id,field,value_as_in_file,reason,reviewer_explanation,explained_on,result_sha256\n'+F.map(f=>{const n=noteOf(f); return [f.rule,f.sev,f.file==='Prior'?'last_period':'this_period',f.row,f.policy,f.field,f.value,f.msg,n?n.note:'',n?n.at:'',result.rhash].map(q).join(',');}).join('\n')+'\n';}
 async function copy(text,msg){ try{ await navigator.clipboard.writeText(text); toast(msg);}catch(e){ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); toast(msg);}catch(_){toast('Copy is blocked here. Select the text instead.');} ta.remove(); } }
@@ -1522,6 +1704,7 @@ const stamp=()=>(result?result.S.val:'')+'_'+(result?result.rhash.slice(0,8):'')
 function pdfText(s){ return String(s??'').replace(/[−–—]/g,'-').replace(/…/g,'...').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[^\x00-\xFF]/g,'?'); }
 function buildPdf(unxN){
   const R=result,S=R.S,t=pdfText; const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'pt',format:'a4'});
+  drawSignoff(doc); doc.addPage(); doc.lastAutoTable=null;
   const W=doc.internal.pageSize.getWidth(), M=40; let y=50;
   doc.setFillColor(5,150,105); doc.rect(0,0,W,6,'F');
   doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.setTextColor(15,23,42); doc.text('Data check evidence report',M,y); y+=16;
@@ -1563,7 +1746,7 @@ function buildPdf(unxN){
   else { doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(91,100,118); doc.text('None recorded.',M,y+8); y+=14; doc.lastAutoTable=null; }
   head('Column mapping');
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(30,41,59);
-  const mp=doc.splitTextToSize(t(FIELDS.map(f=>f.label+' = '+(map[f.k]>=0?files.current.headers[map[f.k]]:'not mapped')).join('   ·   ')),W-2*M); doc.text(mp,M,y+6); y+=6+mp.length*11;
+  const mp=doc.splitTextToSize(t(mapText(false)),W-2*M); doc.text(mp,M,y+6); y+=6+mp.length*11;
   doc.lastAutoTable=null; y+=14; if(y>720){doc.addPage(); y=50;}
   doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(15,23,42); doc.text('Rule self-tests',M,y); y+=14;
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.text(stPass+' of '+selfTests.length+' built-in known-answer tests passed on this computer when the app opened.',M,y); y+=22;
@@ -1575,33 +1758,70 @@ function buildPdf(unxN){
   return doc.output('blob');
 }
 
-// ---------- Saved column mappings (kept in this browser only) ----------
+// ---------- Saved column mappings (kept in this browser only; can be exported to a file and imported elsewhere) ----------
 const TKEY='datacheck.mappings.v1';
-function loadT(){ try{ return JSON.parse(localStorage.getItem(TKEY)||'[]')||[]; }catch(e){ return []; } }
+function loadT(){ try{ const a=JSON.parse(localStorage.getItem(TKEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
 function storeT(a){ try{ localStorage.setItem(TKEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
 const sigOf=h=>h.map(normH).filter(Boolean).sort().join('|');
 const TSET=[['fmt','#sFmt'],['ageMin','#sAgeMin'],['ageMax','#sAgeMax'],['outlier','#sOut'],['chg','#sChg'],['statuses','#sStatus'],['genders','#sGender'],['products','#sProd'],['aliases','#sAlias']];
-let appliedTpl=null;
+// A saved mapping remembers the column name for each field, plus other names the same field has had (alt), e.g. POL_NO and POLICY_NUMBER.
+const tplCols=(tp,k)=>[tp.columns&&tp.columns[k]].concat((tp.alt&&tp.alt[k])||[]).filter(c=>typeof c==='string'&&c!=='');
+function tplFind(tp,H,k){ for(const c of tplCols(tp,k)){ const i=H.indexOf(c); if(i>=0) return i; } return -1; }
+function tplFit(tp,H){ let want=0,found=0,req=true; for(const f of FIELDS){ if(!tplCols(tp,f.k).length) continue; want++; if(tplFind(tp,H,f.k)>=0) found++; else if(f.req) req=false; } return {want,found,req}; }
+function bestTemplate(H){ const sig=sigOf(H), T=loadT(); const ex=T.find(x=>x.sig===sig); if(ex) return {tp:ex,exact:true};
+  let best=null; for(const tp of T){ const f=tplFit(tp,H); if(!f.req||!f.found) continue; if(!best||f.found>best.fit.found) best={tp,fit:f}; } return best; }
 function applyTemplate(tp){
-  const h=files.current.headers; let n=0;
-  for(const f of FIELDS){ const col=tp.columns[f.k]; const i=col==null?-1:h.indexOf(col); map[f.k]=i; if(i>=0) n++; }
+  const h=files.current.headers, auto=autoMap(h), used=new Set(); let n=0; map={}; mapSrc={}; tplMissing={}; pmapUser={};
+  for(const f of FIELDS){ const i=tplFind(tp,h,f.k); map[f.k]=i; if(i>=0){ mapSrc[f.k]='saved'; used.add(i); n++; } else if(tplCols(tp,f.k).length) tplMissing[f.k]=tplCols(tp,f.k)[0]; }
+  for(const f of FIELDS){ if(map[f.k]>=0) continue;
+    if(!f.req&&!tplMissing[f.k]&&tp.columns&&f.k in tp.columns){ mapSrc[f.k]='saved'; continue; } // saved as "Not in file"
+    const i=auto[f.k]; if(i>=0&&!used.has(i)){ map[f.k]=i; mapSrc[f.k]='name'; used.add(i); } }
   for(const [k,sel] of TSET){ if(tp.settings&&tp.settings[k]!=null) $(sel).value=Array.isArray(tp.settings[k])?tp.settings[k].join(', '):tp.settings[k]; }
-  appliedTpl=tp.name; return n;
+  appliedTpl=tp.name; appliedTplObj=tp; return n;
 }
 function renderTpl(){
-  const T=loadT(), sig=files.current?sigOf(files.current.headers):'';
-  $('#tplSub').textContent=appliedTpl?'Using the saved mapping "'+appliedTpl+'" because this file has the same columns.':'Save this mapping once. Next time a file with the same columns loads, it is mapped automatically.';
-  $('#tplList').innerHTML=T.length?T.map((tp,i)=>'<div class="tplitem"><span class="tplic"><svg width="16" height="16"><use href="#i-map"/></svg></span><div class="tplbody"><strong>'+esc(tp.name)+'</strong><span class="msg">'+Object.values(tp.columns).filter(Boolean).length+' columns · saved '+esc((tp.saved||'').slice(0,10))+(tp.sig===sig?' · <span style="color:var(--ok)">matches this file</span>':'')+'</span></div><button class="btn" data-apply="'+i+'">Apply</button><button class="btn ghost" data-del="'+i+'">Delete</button></div>').join(''):'<p class="msg" style="margin:0">No saved mappings yet. They stay in this browser and are never uploaded.</p>';
-  $$('#tplList [data-apply]').forEach(b=>b.onclick=()=>{ if(!files.current) return; const n=applyTemplate(loadT()[+b.dataset.apply]); renderMap(); renderTpl(); validateRun(); toast('Applied: '+n+' columns matched'); });
-  $$('#tplList [data-del]').forEach(b=>b.onclick=()=>{ const a=loadT(); const [gone]=a.splice(+b.dataset.del,1); storeT(a); if(gone&&gone.name===appliedTpl) appliedTpl=null; renderTpl(); toast('Deleted "'+gone.name+'"'); });
+  const T=loadT(), H=files.current?files.current.headers:null, sig=H?sigOf(H):'';
+  $('#tplSub').textContent=appliedTpl?'Using the saved mapping "'+appliedTpl+'". Change anything below, then save again under the same name to update it.':'Save this mapping once. Next quarter, a file with the same columns is mapped automatically, even if a few columns were added, removed or renamed.';
+  if(appliedTpl&&!$('#tplName').value) $('#tplName').value=appliedTpl;
+  $('#tplList').innerHTML=T.length?T.map((tp,i)=>{ const fit=H?tplFit(tp,H):null;
+    const tag=!H?'':tp.sig===sig?' · <span style="color:var(--ok)">matches this file</span>':fit.req&&fit.found?' · <span style="color:var(--ok)">fits this file ('+fit.found+' of '+fit.want+' columns found)</span>':'';
+    return '<div class="tplitem'+(tp.name===appliedTpl?' on':'')+'"><span class="tplic"><svg width="16" height="16"><use href="#i-map"/></svg></span><div class="tplbody"><strong>'+esc(tp.name)+(tp.name===appliedTpl?' <span class="pill p-Pass" style="margin-left:6px">In use</span>':'')+'</strong><span class="msg">'+tplCount(tp)+' columns · saved '+esc((tp.saved||'').slice(0,10))+tag+'</span></div><button class="btn" data-apply="'+i+'"'+(H?'':' disabled')+'>Apply</button><button class="btn ghost" data-del="'+i+'">Delete</button></div>'; }).join(''):'<p class="msg" style="margin:0">No saved mappings yet. They stay in this browser and are never uploaded.</p>';
+  $$('#tplList [data-apply]').forEach(b=>b.onclick=()=>{ if(!files.current) return; const tp=loadT()[+b.dataset.apply]; const n=applyTemplate(tp); $('#tplName').value=tp.name; renderMap(); renderTpl(); validateRun(); chips(); toast('Applied "'+tp.name+'": '+n+' columns matched'); });
+  $$('#tplList [data-del]').forEach(b=>b.onclick=()=>{ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Click again to delete'; return; } const a=loadT(); const [gone]=a.splice(+b.dataset.del,1); storeT(a); if(gone&&gone.name===appliedTpl){ appliedTpl=null; appliedTplObj=null; $('#tplName').value=''; } renderTpl(); toast('Deleted "'+gone.name+'"'); });
+  $('#tplExport').disabled=!T.length;
 }
+const tplCount=tp=>Object.values(tp.columns||{}).filter(Boolean).length;
 function saveTemplate(){
   if(!files.current){ toast('Load a file first.'); return; }
-  const name=$('#tplName').value.trim()||('Mapping '+new Date().toISOString().slice(0,10)); const S=settings();
-  const tp={name,sig:sigOf(files.current.headers),saved:new Date().toISOString(),columns:Object.fromEntries(FIELDS.map(f=>[f.k,map[f.k]>=0?files.current.headers[map[f.k]]:null])),settings:Object.fromEntries(TSET.map(([k])=>[k,S[k]]))};
+  const name=$('#tplName').value.trim().slice(0,80)||('Mapping '+new Date().toISOString().slice(0,10)); const S=settings(), H=files.current.headers, pr=resolvePrior();
+  const old=loadT().find(x=>x.name===name)||(appliedTplObj&&appliedTplObj.name===name?appliedTplObj:null);
+  const columns=Object.fromEntries(FIELDS.map(f=>[f.k,map[f.k]>=0?H[map[f.k]]:null]));
+  // Remember every other name a field has had: from the old version of this mapping and from last period's file.
+  const alt={}; for(const f of FIELDS){ const names=new Set(old?tplCols(old,f.k):[]); if(pr&&pr.pm[f.k]>=0) names.add(files.prior.headers[pr.pm[f.k]]); names.delete(columns[f.k]); names.delete(''); if(names.size&&columns[f.k]) alt[f.k]=[...names].slice(0,8); }
+  const tp={name,sig:sigOf(H),saved:new Date().toISOString(),columns,alt,settings:Object.fromEntries(TSET.map(([k])=>[k,S[k]]))};
   const a=loadT().filter(x=>x.name!==name); a.unshift(tp);
-  if(!storeT(a)){ toast('This browser blocks saving. Mappings cannot be kept here.'); return; }
-  appliedTpl=name; $('#tplName').value=''; renderTpl(); toast('Saved "'+name+'"');
+  if(!storeT(a)){ toast('This browser blocks saving. Download the mapping as a file instead.'); return; }
+  appliedTpl=name; appliedTplObj=tp; for(const f of FIELDS) if(map[f.k]>=0&&mapSrc[f.k]!=='name') mapSrc[f.k]='saved';
+  renderMap(); renderTpl(); toast((old?'Updated "':'Saved "')+name+'"');
+}
+function exportTemplates(){ const T=loadT(); if(!T.length){ toast('No saved mappings yet.'); return; }
+  saveFile('datacheck_mappings_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'datacheck-mappings',version:1,exported:new Date().toISOString(),tool_version:TOOL_VERSION,note:'Column names and settings only. No policy data.',mappings:T},null,2)); }
+function cleanTemplate(x){
+  if(!x||typeof x!=='object'||typeof x.name!=='string'||!x.name.trim()||!x.columns||typeof x.columns!=='object') return null;
+  const str=v=>typeof v==='string'?v.slice(0,200):null, columns={}, alt={}, settings={};
+  for(const f of FIELDS){ columns[f.k]=str(x.columns[f.k]); const a=x.alt&&Array.isArray(x.alt[f.k])?x.alt[f.k].map(str).filter(Boolean).slice(0,8):[]; if(a.length) alt[f.k]=a; }
+  if(!FIELDS.some(f=>columns[f.k])) return null;
+  for(const [k] of TSET){ const v=x.settings&&x.settings[k]; if(Array.isArray(v)) settings[k]=v.map(str).filter(Boolean); else if(typeof v==='string'||typeof v==='number') settings[k]=typeof v==='string'?v.slice(0,2000):v; }
+  return {name:x.name.trim().slice(0,80),sig:typeof x.sig==='string'?x.sig:'',saved:typeof x.saved==='string'?x.saved:new Date().toISOString(),columns,alt,settings};
+}
+async function importTemplates(file){
+  let data; try{ data=JSON.parse(await file.text()); }catch(e){ toast('That file is not a DataCheck mapping file.'); return; }
+  const list=(Array.isArray(data)?data:data&&data.mappings||[]).map(cleanTemplate).filter(Boolean);
+  if(!list.length){ toast('No mappings found in that file.'); return; }
+  const names=new Set(list.map(x=>x.name)), a=list.concat(loadT().filter(x=>!names.has(x.name)));
+  if(!storeT(a)){ toast('This browser blocks saving, so the mappings cannot be kept here.'); return; }
+  if(files.current&&!appliedTpl){ const b=bestTemplate(files.current.headers); if(b){ applyTemplate(b.tp); renderMap(); validateRun(); } }
+  renderTpl(); toast('Imported '+pl(list.length,'mapping'));
 }
 
 // ---------- Progress and background checking ----------
@@ -1616,7 +1836,7 @@ function runInWorker(args,onP){ return new Promise((resolve,reject)=>{ let w;
   w.onerror=e=>{ e.preventDefault&&e.preventDefault(); w.terminate(); reject(new Error(e.message||'Background checking failed')); };
   w.postMessage(args); }); }
 
-$('#tplSave').onclick=saveTemplate; $('#tplName').addEventListener('keydown',e=>{ if(e.key==='Enter') saveTemplate(); });
+$('#tplSave').onclick=saveTemplate; $('#tplExport').onclick=exportTemplates; $('#tplImportBtn').onclick=()=>$('#tplImport').click(); $('#tplImport').onchange=e=>{ const f=e.target.files[0]; if(f) importTemplates(f); e.target.value=''; }; $('#tplName').addEventListener('keydown',e=>{ if(e.key==='Enter') saveTemplate(); });
 
 for(const [slot,dz,inp] of [['current','#dropCur','#fileCur'],['prior','#dropPri','#filePri']]){
   const z=$(dz), i=$(inp);

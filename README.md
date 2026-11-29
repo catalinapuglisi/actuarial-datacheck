@@ -13,6 +13,6 @@ DataCheck is a deterministic data validation and reconciliation tool for actuari
 All data here is synthetic. "Example Life Assurance" is fictional.
 
 - `sample-data/`: a small pair of quarterly in-force files to get started.
-- `tester-pack/DataCheck-tester-pack-v0.2.0.zip`: three scenarios (clean quarter, messy Excel export, large block) with instructions, plus an offline copy of the app.
+- `tester-pack/DataCheck-tester-pack-v0.3.0.zip`: three scenarios (clean quarter, messy Excel export, large block) with instructions, plus an offline copy of the app.
 
 Use **Give feedback** inside the app to tell us what you think.
