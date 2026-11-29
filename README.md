@@ -1,6 +1,6 @@
 # Actuarial DataCheck
 
-**Try it here: https://catalinapuglisi.github.io/actuarial-datacheck/**
+**Website: https://catalinapuglisi.github.io/actuarial-datacheck/** · **App: https://catalinapuglisi.github.io/actuarial-datacheck/app/**
 
 DataCheck is a deterministic data validation and reconciliation tool for actuarial in-force files. Load this quarter's and last quarter's policy files (CSV or Excel), and it checks the data, builds the roll-forward, lists the exceptions, and produces an evidence report you can sign off.
 
