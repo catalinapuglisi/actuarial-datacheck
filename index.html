@@ -159,7 +159,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <div class="wrap">
   <header class="hero">
     <div>
-      <span class="eyebrow">Free pilot · v0.3.0</span>
+      <span class="eyebrow">Free pilot · v0.4.0</span>
       <h1>Know your in-force file is right before the valuation runs.</h1>
       <p class="lede">DataCheck validates each quarter's policy extract, reconciles it to last quarter, and gives you an evidence report a reviewer can sign. Fixed, traceable rules. Your files never leave your computer.</p>
       <div class="ctas">
@@ -199,14 +199,14 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <div class="card feat">
         <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
         <h3>Validate the file</h3>
-        <p>Every policy is checked against a fixed rule library before anything else happens.</p>
-        <ul><li>Missing or duplicate policy numbers</li><li>Impossible dates and ages</li><li>Unknown status codes and products</li><li>Negative or zero sums insured and premiums</li><li>Row and sum insured control totals</li></ul>
+        <p>Every policy is checked against a fixed rule library before anything else happens, in this quarter's file and last quarter's.</p>
+        <ul><li>Missing or duplicate policy numbers</li><li>Impossible dates and ages</li><li>Unknown status codes and products, with your own in-force, exit and other status lists</li><li>Zero or negative sums insured, negative premiums, and zero premiums where one is due</li><li>Row and sum insured control totals</li></ul>
       </div>
       <div class="card feat">
         <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
         <h3>Reconcile to last quarter</h3>
         <p>Opening plus new plus reinstated minus exits must equal closing. Anything that doesn't is listed policy by policy.</p>
-        <ul><li>Policies that vanished with no exit</li><li>Exits that came back without a reinstatement</li><li>Changes to fields that should never change</li><li>In force by product, compared with last quarter</li></ul>
+        <ul><li>Policies that vanished with no exit</li><li>Exits that came back without a reinstatement</li><li>Duplicate policy numbers held out, not guessed</li><li>Changes to fields that should not change, with your choice of error, warning or off</li><li>In force by product, compared with last quarter</li></ul>
       </div>
       <div class="card feat">
         <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></div>
@@ -264,7 +264,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <div class="dl">
         <a href="sample-data/sample_inforce_2026Q2.csv" download><span><b>Last quarter, Q2 2026</b><small>CSV · 120 KB</small></span><span aria-hidden="true">↓</span></a>
         <a href="sample-data/sample_inforce_2026Q3.csv" download><span><b>This quarter, Q3 2026</b><small>CSV · 127 KB</small></span><span aria-hidden="true">↓</span></a>
-        <a href="tester-pack/DataCheck-tester-pack-v0.3.0.zip" download><span><b>Full tester pack</b><small>3 scenarios, instructions and an offline copy of the app · 4.8 MB</small></span><span aria-hidden="true">↓</span></a>
+        <a href="tester-pack/DataCheck-tester-pack-v0.4.0.zip" download><span><b>Full tester pack</b><small>3 scenarios, instructions and an offline copy of the app · 4.8 MB</small></span><span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </div>
@@ -275,7 +275,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="sec-head"><h2>Questions</h2></div>
     <div class="faq">
       <details><summary>What kinds of files does it handle?</summary><p>Life and annuity in-force policy extracts, as CSV or Excel (.xlsx). It copes with title rows above the headers, several sheets, dd/mm/yyyy and other date styles, and short status codes such as IF, LAP or SUR. You can add your own company's status codes.</p></details>
-      <details><summary>Is my data really not uploaded?</summary><p>Yes. The page loads once, then all reading and checking happens inside your browser. You can confirm it by downloading the offline copy in the tester pack and running it with your internet switched off.</p></details>
+      <details><summary>Is my data really not uploaded?</summary><p>Yes. The page loads once, then all reading and checking happens inside your browser. The only other request the page makes is for its fonts, from Google Fonts, and that carries none of your data. You can confirm it by downloading the offline copy in the tester pack and running it with your internet switched off.</p></details>
+      <details><summary>Does a clean result mean the data is right?</summary><p>No. It means no unresolved errors were found by the rules and settings printed in the report. It is evidence of what was checked, not actuarial approval, and the file fingerprints identify the data but are not a digital signature.</p></details>
       <details><summary>How big a file can it check?</summary><p>The tester pack includes a block of about 62,000 policies, which checks in a second or two. Files of a few hundred thousand rows work on a normal laptop.</p></details>
       <details><summary>Does it work for P&amp;C claims?</summary><p>Not yet. Version 1 is built for life and annuity policy files. If you would use it for claims data, please say so in the feedback form.</p></details>
       <details><summary>What does it cost?</summary><p>It is free during the pilot. We are looking for actuaries who will run it on a real quarter and tell us what is missing.</p></details>
@@ -294,7 +295,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
 <footer>
   <div class="wrap">
-    <span>Actuarial DataCheck · v0.3.0 · rule set 1.1</span>
+    <span>Actuarial DataCheck · v0.4.0 · rule set 2.0</span>
     <span>All sample data is synthetic.</span>
   </div>
 </footer>
